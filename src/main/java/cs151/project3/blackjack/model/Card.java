@@ -1,4 +1,4 @@
-package main.java.cs151.project3.blackjack.model;
+package cs151.project3.blackjack.model;
 
 public class Card {
     private String suit;

@@ -2,7 +2,6 @@ package cs151.project3.blackjack.controller;
 
 import cs151.project3.app.SceneRouter;
 import cs151.project3.blackjack.logic.BlackjackEngine;
-import cs151.project3.blackjack.model.Card;
 import cs151.project3.blackjack.model.ComputerPlayer;
 import cs151.project3.blackjack.model.Dealer;
 import cs151.project3.blackjack.model.HumanPlayer;
@@ -11,7 +10,6 @@ import cs151.project3.blackjack.model.PlayerState;
 import cs151.project3.blackjack.view.BlackjackGameView;
 import javafx.scene.control.Alert;
 import javafx.scene.control.TextArea;
-import javafx.scene.control.TextInputDialog;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,11 +25,11 @@ import java.util.List;
  *
  * IMPORTANT: this controller has NO game rules. It only orchestrates.
  *
- * NOTE: Peep's BlackjackEngine is still in progress — several methods we'd
- * like to call don't exist yet (e.g., getPlayers(), placeBet(), settleRound()).
- * For now we keep our own references to the player objects and use fake/local
- * setup. The TODO comments mark every place that needs a real engine call
- * once Peep's API is finalized.
+ * NOTE: the BlackjackEngine is still being completed — several methods we'd
+ * like to call don't exist yet (e.g., getPlayers(), settleRound()). For now
+ * we keep our own references to the player objects and use local setup.
+ * TODO markers below indicate where real engine calls should replace temporary
+ * scaffolding once the engine API is finalized.
  */
 public class BlackjackGameController {
 
@@ -40,8 +38,8 @@ public class BlackjackGameController {
 
     private BlackjackEngine engine;
 
-    // We keep direct refs so the view can render even before engine exposes
-    // a getPlayers() method. Once Peep adds it, replace these with engine
+    // Direct references kept so the view can render even before the engine
+    // exposes a getPlayers() method. Once that's added, replace with engine
     // queries.
     private HumanPlayer human;
     private ComputerPlayer bot1;
@@ -73,15 +71,16 @@ public class BlackjackGameController {
         dealer = new Dealer();
 
         engine = new BlackjackEngine();
-        // TODO (Peep): expose engine.setPlayers(List<Player>) or pass via constructor.
-        // For now the engine's `players` field is private and we can't populate it,
-        // so engine.startRound() won't fully work yet. UI will still render fine.
+        // TODO: expose engine.setPlayers(List<Player>) or pass via constructor.
+        // The engine's `players` field is private and not yet populated, so
+        // engine.startRound() won't fully work until that's wired in. The UI
+        // still renders correctly in the meantime.
 
         beginBettingPhase();
     }
 
     public void loadGame(String saveStateString) {
-        // TODO (Peep): BlackjackSaveCodec.decode(saveStateString) -> GameState
+        // TODO: BlackjackSaveCodec.decode(saveStateString) -> GameState
         // For now, just start a new game and show a placeholder message.
         startNewGame();
         view.setStatusText("Load not implemented yet — started a new game instead.");
@@ -100,7 +99,7 @@ public class BlackjackGameController {
     }
 
     private void beginPlayingPhase() {
-        // TODO (Peep): engine.startRound() should deal cards once players are wired in.
+        // TODO: engine.startRound() should deal cards once players are wired in.
         // engine.startRound();
 
         view.setBettingEnabled(false);
@@ -122,9 +121,9 @@ public class BlackjackGameController {
 
     private void onHit() {
         if (engine == null || roundOver) return;
-        // TODO (Peep): once engine has getCurrentPlayer() backed by real players:
-        // engine.playerHit(engine.getCurrentPlayer());
-        // For now: act on `human` directly so the UI flow can be tested.
+        // TODO: once the engine has getCurrentPlayer() backed by real players:
+        //   engine.playerHit(engine.getCurrentPlayer());
+        // For now act on `human` directly so the UI flow can be tested.
         try {
             engine.playerHit(human);
         } catch (Exception ex) {
@@ -168,8 +167,9 @@ public class BlackjackGameController {
             view.setStatusText(ex.getMessage());
             return;
         }
-        // TODO (Jhomar): bots should also place bets. Either auto-bet some default
-        // here, or let the engine handle bot betting in startRound().
+        // TODO: bots should also place bets via engine logic. Either auto-bet
+        // a default in startRound(), or expose a dedicated method. For now
+        // we manually bet a fixed amount here.
         bot1.placeBet(50);
         bot2.placeBet(50);
 
@@ -177,7 +177,7 @@ public class BlackjackGameController {
     }
 
     private void onSave() {
-        // TODO (Jhomar): BlackjackSaveCodec.encode(engine.getState()) -> String
+        // TODO: BlackjackSaveCodec.encode(engine.getState()) -> String
         String saveString = "{\"todo\":\"save codec not implemented yet\"}";
 
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
@@ -199,23 +199,19 @@ public class BlackjackGameController {
      * Each "tick" is just: ask shouldHit(), call engine, re-render.
      */
     private void playBotsAndDealer() {
-        // Bot 1
         playAutomatedPlayer(bot1);
-        // Bot 2
         playAutomatedPlayer(bot2);
-        // Dealer
         playAutomatedPlayer(dealer);
 
-        // TODO (Peep): engine.settleRound() — compares hands, calls
-        // winBet()/loseBet() on each Bettable. For now, just end with a
-        // placeholder message.
+        // TODO: engine.settleRound() — compares hands, calls winBet()/loseBet()
+        // on each Bettable. For now end with a placeholder message.
         endRound("Round complete. (Win/loss settlement TBD by engine.)");
     }
 
     private void playAutomatedPlayer(Player p) {
         // Each automated player has a shouldHit() method (ComputerPlayer + Dealer).
-        // We don't have a shared interface for it yet — that's an OOP improvement
-        // Peep can make later (e.g., a HitDecider interface).
+        // A shared HitDecider interface would be a cleaner OOP improvement once
+        // both subclasses are stable.
         while (p.getState() == PlayerState.PLAYING && shouldAutoHit(p)) {
             try {
                 engine.playerHit(p);

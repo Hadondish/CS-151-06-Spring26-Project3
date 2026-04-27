@@ -10,22 +10,52 @@ public class BlackjackEngine {
     private List<Card> deck;
     private int currentPlayerIndex;
 
-    public void startRound() {
+    /**
+     * Constructor for BlackjackEngine. Initializes the list of players and the deck.
+     */
+    private void initializeDeck() {
         deck = new ArrayList<Card>();
+        for (Suit suit : Suit.values()) {
+            for (Rank rank : Rank.values()) {
+                deck.add(new Card(suit, rank));
+            }
+        }
+        java.util.Collections.shuffle(deck);
+    }
 
+    /**
+     * Starts a new round of Blackjack. This method initializes the deck, clears players' hands,
+     */
+    public void startRound() {
+
+        // Create and shuffle the deck for the new round
+        initializeDeck();
+
+        // Clear players' hands and reset their states
         for (Player p : players) {
             p.clearHand();
             p.setState(PlayerState.PLAYING);
         }
 
+        // Deal initial cards to each player
         dealInitialCards();
         currentPlayerIndex = 0;
     }
 
+    public Card draw() {
+    if (deck.isEmpty()) {
+        throw new IllegalStateException("Deck is empty");
+    }
+    return deck.remove(deck.size() - 1);
+}
+
+    /**
+     * Deals the initial two cards to each player at the start of a round.
+     */
     private void dealInitialCards() {
         for (int i = 0; i < 2; i++) {
             for (Player p : players) {
-                p.addCard(deck.draw());
+                p.addCard(draw());
             }
         }
     }
@@ -35,17 +65,15 @@ public class BlackjackEngine {
     }
 
     public void playerHit(Player player) {
-        player.addCard(deck.draw());
+        player.addCard(draw());
 
         if (player.getHandValue() > 21) {
             player.setState(PlayerState.BUSTED);
-            advanceTurn();
         }
     }
 
     public void playerStand(Player player) {
         player.setState(PlayerState.STANDING);
-        advanceTurn();
     }
 
     private void advanceTurn() {

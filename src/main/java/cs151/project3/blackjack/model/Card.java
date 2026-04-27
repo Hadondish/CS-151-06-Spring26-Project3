@@ -1,13 +1,16 @@
 package cs151.project3.blackjack.model;
 
 public class Card {
-    private String suit;
-    private String rank;
+
+    // Attributes
+    private Suit suit;
+    private Rank rank;
     private int value;
 
-    public Card(String suit, String rank) {
+    public Card(Suit suit, Rank rank) {
         this.suit = suit;
         this.rank = rank;
+        this.value = rank.getValue(); // Initialize value based on rank
     }
 
     public int getValue() {
@@ -18,19 +21,19 @@ public class Card {
         this.value = value;
     }
 
-    public String getSuit() {
+    public Suit getSuit() {
         return suit;
     }
 
-    public String getRank() {
+    public Rank getRank() {
         return rank;
     }
 
-    public void setSuit(String suit) {
+    public void setSuit(Suit suit) {
         this.suit = suit;
     }
 
-    public void setRank(String rank) {
+    public void setRank(Rank rank) {
         this.rank = rank;
     }
 

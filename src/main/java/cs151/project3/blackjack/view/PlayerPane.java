@@ -40,23 +40,23 @@ public class PlayerPane extends VBox {
     private static final double PANE_WIDTH = 200;
     private static final double PANE_HEIGHT = 270;
     private static final double DEALER_PANE_WIDTH = 320;
-    private static final double DEALER_PANE_HEIGHT = 200;
+    private static final double DEALER_PANE_HEIGHT = 240;
 
     private static final String STYLE_NORMAL =
             "-fx-background-color: " + COLOR_PANE_BG + ";" +
-                    "-fx-border-color: " + COLOR_GOLD_DARK + ";" +
-                    "-fx-border-width: 1.5;" +
-                    "-fx-border-radius: 10;" +
-                    "-fx-background-radius: 10;" +
-                    "-fx-padding: 14;";
+            "-fx-border-color: " + COLOR_GOLD_DARK + ";" +
+            "-fx-border-width: 1.5;" +
+            "-fx-border-radius: 10;" +
+            "-fx-background-radius: 10;" +
+            "-fx-padding: 14;";
 
     private static final String STYLE_ACTIVE =
             "-fx-background-color: " + COLOR_PANE_BG + ";" +
-                    "-fx-border-color: " + COLOR_GOLD + ";" +
-                    "-fx-border-width: 3;" +
-                    "-fx-border-radius: 10;" +
-                    "-fx-background-radius: 10;" +
-                    "-fx-padding: 12.5;";
+            "-fx-border-color: " + COLOR_GOLD + ";" +
+            "-fx-border-width: 3;" +
+            "-fx-border-radius: 10;" +
+            "-fx-background-radius: 10;" +
+            "-fx-padding: 12.5;";
 
     public PlayerPane(boolean isDealer) {
         this.isDealer = isDealer;
@@ -83,9 +83,9 @@ public class PlayerPane extends VBox {
         nameLabel = new Label();
         nameLabel.setStyle(
                 "-fx-font-family: 'Georgia', 'Palatino', serif;" +
-                        "-fx-font-size: 18px;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-text-fill: " + COLOR_CREAM + ";"
+                "-fx-font-size: 18px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-text-fill: " + COLOR_CREAM + ";"
         );
 
         // Status — color changes based on state
@@ -96,22 +96,22 @@ public class PlayerPane extends VBox {
         valueLabel = new Label();
         valueLabel.setStyle(
                 "-fx-font-family: 'Georgia', 'Palatino', serif;" +
-                        "-fx-font-size: 14px;" +
-                        "-fx-text-fill: " + COLOR_CREAM + ";"
+                "-fx-font-size: 14px;" +
+                "-fx-text-fill: " + COLOR_CREAM + ";"
         );
 
         // Money — gold accent
         moneyLabel = new Label();
         moneyLabel.setStyle(
                 "-fx-font-size: 12px;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-text-fill: " + COLOR_GOLD + ";"
+                "-fx-font-weight: bold;" +
+                "-fx-text-fill: " + COLOR_GOLD + ";"
         );
 
-        // Card row
+        // Card row — reserve less space for dealer (pane is shorter)
         cardRow = new HBox(8);
         cardRow.setAlignment(Pos.CENTER);
-        cardRow.setMinHeight(118);
+        cardRow.setMinHeight(isDealer ? 90 : 118);
 
         setSpacing(7);
         setAlignment(Pos.TOP_CENTER);
@@ -127,9 +127,9 @@ public class PlayerPane extends VBox {
         statusLabel.setText(formatStatus(state));
         statusLabel.setStyle(
                 "-fx-font-size: 12px;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-text-fill: " + statusColor(state) + ";" +
-                        "-fx-font-style: italic;"
+                "-fx-font-weight: bold;" +
+                "-fx-text-fill: " + statusColor(state) + ";" +
+                "-fx-font-style: italic;"
         );
 
         // Value (hide while dealer's hole card is hidden — would spoil things)

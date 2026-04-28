@@ -6,6 +6,10 @@ public class Dealer extends Player {
         super("Dealer");
     }
 
+    public Dealer(String name) {
+        super(name);
+    }
+
     public boolean shouldHit() {
         return getHandValue() <= 17;
     }

@@ -25,19 +25,25 @@ public class HumanPlayer extends Player implements Bettable {
     }
     
     public void placeBet(int amount) {
-        if (amount > money) {
-            throw new IllegalArgumentException("Not enough money");
+        if (amount > money || amount <= 0) {
+            throw new IllegalArgumentException("Invalid bet amount");
         }
+
         currentBet = amount;
+        money -= amount; // 🔥 subtract immediately
     }
 
     public void winBet() {
-        money += currentBet;
+        money += currentBet * 2; // 🔥 original bet + winnings
         currentBet = 0;
     }
 
     public void loseBet() {
-        money -= currentBet;
+        currentBet = 0;
+    }
+
+    public void pushBet() {
+        money += currentBet; // 🔥 refund bet
         currentBet = 0;
     }
 }

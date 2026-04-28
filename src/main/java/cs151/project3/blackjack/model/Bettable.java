@@ -6,4 +6,5 @@ public interface Bettable {
     void placeBet(int amount);
     void winBet();
     void loseBet();
+    void pushBet();
 }

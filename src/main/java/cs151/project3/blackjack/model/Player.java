@@ -43,8 +43,19 @@ public abstract class Player {
 
     public int getHandValue() {
         int total = 0;
+        int aceCount = 0;
+
         for (Card card : hand) {
             total += card.getValue();
+            if (card.getRank() == Rank.ACE) {
+                aceCount++;
+            } 
+        }
+        // Adjust for aces
+        for (int i = 0; i < aceCount; i++) {
+            if (total > 21) {
+                total -= 10; // Convert ace from 11 to 1
+            }
         }
         return total;
     }

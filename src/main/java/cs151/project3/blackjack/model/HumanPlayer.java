@@ -30,11 +30,11 @@ public class HumanPlayer extends Player implements Bettable {
         }
 
         currentBet = amount;
-        money -= amount; // 🔥 subtract immediately
+        money -= amount; // 
     }
 
     public void winBet() {
-        money += currentBet * 2; // 🔥 original bet + winnings
+        money += currentBet * 2; // original bet + winnings
         currentBet = 0;
     }
 
@@ -43,7 +43,7 @@ public class HumanPlayer extends Player implements Bettable {
     }
 
     public void pushBet() {
-        money += currentBet; // 🔥 refund bet
+        money += currentBet; // refund bet
         currentBet = 0;
     }
 }

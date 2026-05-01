@@ -5,27 +5,44 @@
 ## Requirements
 
 * Java JDK 17 or higher
-* Maven installed
 
 ---
 
-## How to Run
+## How to Run (Recommended)
 
-From the project root directory (where `pom.xml` is located), run:
+This project includes a Maven wrapper, so **no Maven installation is required**.
+
+From the project root directory (where `pom.xml` is located):
+
+### macOS / Linux
+
+```bash
+./mvnw clean javafx:run
+```
+
+### Windows
+
+```bash
+mvnw.cmd clean javafx:run
+```
+
+On the first run, Maven and all dependencies will be downloaded automatically.
+
+---
+
+## Alternative (If Maven is Installed)
 
 ```bash
 mvn clean javafx:run
 ```
 
-On the first run, Maven will download all required dependencies automatically. This may take a few minutes.
-
 ---
 
 ## Notes
 
-* The project uses Maven to manage dependencies, including JavaFX.
+* JavaFX dependencies are managed automatically by Maven.
 * No manual JavaFX SDK setup is required.
-* If the application does not start, ensure your Java version is 17 or higher:
+* Ensure Java is installed:
 
 ```bash
 java -version

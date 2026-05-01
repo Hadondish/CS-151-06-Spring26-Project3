@@ -12,7 +12,9 @@ public class BlackjackEngine {
     private int currentPlayerIndex;
 
     public BlackjackEngine() {
-        players = new ArrayList<>();
+        players = new ArrayList<Player>();
+        deck = new ArrayList<Card>();
+        currentPlayerIndex = 0;
     }
 
     public void addDefaultPlayers() {

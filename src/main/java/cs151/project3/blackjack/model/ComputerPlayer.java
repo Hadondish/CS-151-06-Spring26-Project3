@@ -36,13 +36,16 @@ public class ComputerPlayer extends Player implements Bettable {
         }
     }
 
+    @Override
     public int getMoney() {
         return money;
     }
+    @Override
     public int getCurrentBet() {
         return currentBet;
     }
     
+    @Override
     public void placeBet(int amount) {
         if (amount > money || amount <= 0) {
             throw new IllegalArgumentException("Invalid bet amount");
@@ -52,15 +55,18 @@ public class ComputerPlayer extends Player implements Bettable {
         money -= amount; 
     }
 
+    @Override
     public void winBet() {
         money += currentBet * 2; // original bet + winnings
         currentBet = 0;
     }
 
+    @Override
     public void loseBet() {
         currentBet = 0;
     }
 
+    @Override
     public void pushBet() {
         money += currentBet; // refund bet
         currentBet = 0;

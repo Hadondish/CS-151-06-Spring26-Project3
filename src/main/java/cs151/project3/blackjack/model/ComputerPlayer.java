@@ -40,9 +40,27 @@ public class ComputerPlayer extends Player implements Bettable {
     public int getMoney() {
         return money;
     }
+
+    @Override
+    public void setMoney(int money) {
+        if (money < 0) {
+            throw new IllegalArgumentException("Money cannot be negative");
+        }
+        this.money = money;
+    }
+
     @Override
     public int getCurrentBet() {
         return currentBet;
+    }
+
+    @Override
+    public void setCurrentBet(int bet) {
+        if (bet < 0 || bet > money) {
+            throw new IllegalArgumentException("Invalid bet amount");
+        }
+        
+        this.currentBet = bet;
     }
     
     @Override

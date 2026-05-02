@@ -123,6 +123,12 @@ public class SceneRouter {
         });
     }
 
+    public void showEmptyGame(String gameName) {
+        EmptyGameView view = new EmptyGameView(this, gameName);
+        setCenter(view.getRoot());
+        keyHandler = null;
+    }
+
     // Create helpers
     private void setCenter(javafx.scene.Node node) {
         root.setCenter(node);

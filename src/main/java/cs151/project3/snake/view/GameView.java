@@ -11,11 +11,17 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+
+import java.util.List;
 
 public class GameView {
 
     private final StackPane root;
     private final Canvas canvas;
+
+    private static final int TILE_SIZE = 20;
 
     // UI components
     private final VBox overlay;
@@ -30,41 +36,60 @@ public class GameView {
 
     public GameView(int cols, int rows) {
 
-        canvas = new Canvas(cols * 20, rows * 20);
+        canvas = new Canvas(cols * TILE_SIZE, rows * TILE_SIZE);
 
         // HUD
         scoreLabel = new Label("Score: 0");
         highScoreLabel = new Label("High Score: 0");
 
-        scoreLabel.setStyle("-fx-text-fill: black;");
-        highScoreLabel.setStyle("-fx-text-fill: black;");
+        scoreLabel.setTextFill(Color.WHITE);
+        highScoreLabel.setTextFill(Color.WHITE);
 
-        hud = new HBox(20, scoreLabel, highScoreLabel);
-        hud.setStyle("-fx-padding: 10;");
-        hud.setAlignment(Pos.TOP_LEFT);
+        scoreLabel.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+        highScoreLabel.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+
+        hud = new HBox(30, scoreLabel, highScoreLabel);
+        hud.setAlignment(Pos.TOP_CENTER);
+        hud.setStyle("-fx-padding: 12;");
 
         // Overlay
         gameOverLabel = new Label();
-        gameOverLabel.setStyle("-fx-text-fill: black; -fx-font-size: 24px;");
+        gameOverLabel.setTextFill(Color.web("#ff4d4d"));
+        gameOverLabel.setFont(Font.font("Arial", FontWeight.EXTRA_BOLD, 28));
 
         pauseLabel = new Label("PAUSED\nPress ESC to resume");
-        pauseLabel.setStyle("-fx-text-fill: black; -fx-font-size: 28px; -fx-font-weight: bold;");
+        pauseLabel.setTextFill(Color.WHITE);
+        pauseLabel.setFont(Font.font("Arial", FontWeight.BOLD, 26));
         pauseLabel.setVisible(false);
 
         restartButton = new Button("Restart");
+        restartButton.setStyle(
+                "-fx-background-color: #39d353;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-font-size: 16px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-background-radius: 8;" +
+                        "-fx-padding: 8 18 8 18;"
+        );
+
+        restartButton.setTranslateX(-350);
 
         overlay = new VBox(15, gameOverLabel, pauseLabel, restartButton);
-        overlay.setAlignment(Pos.TOP_LEFT);
-        overlay.setStyle("-fx-padding: 20;");
+        overlay.setAlignment(Pos.TOP_CENTER);
+        overlay.setMaxWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        overlay.setStyle("-fx-padding: 70 0 0 0;");
         overlay.setVisible(false);
 
-        // Root Layouts
+
+        overlay.setAlignment(Pos.TOP_CENTER);
+        overlay.setStyle("-fx-padding: 70 0 0 0;");
+
+        // Root Layout
         root = new StackPane(canvas, hud, overlay);
+        StackPane.setAlignment(hud, Pos.TOP_CENTER);
+        StackPane.setAlignment(overlay, Pos.CENTER);
 
-        StackPane.setAlignment(hud, Pos.TOP_LEFT);
-
-        // Outside background color
-        root.setStyle("-fx-background-color: lightgray;");
+        root.setStyle("-fx-background-color: linear-gradient(to bottom, #1f1f1f, #2b2b2b);");
 
         overlay.toFront();
 
@@ -80,24 +105,94 @@ public class GameView {
         double w = canvas.getWidth();
         double h = canvas.getHeight();
 
-        // Outside play zone
-        gc.setFill(Color.LIGHTGRAY);
+        // Board background
+        gc.setFill(Color.web("#111111"));
         gc.fillRect(0, 0, w, h);
 
-        // Play Zone
-        gc.setFill(Color.WHITE);
-        gc.fillRect(20, 20, w - 40, h - 40);
+        // Inner play area
+        gc.setFill(Color.web("#1b1b1b"));
+        gc.fillRect(0, 0, w, h);
 
-        // Snake
-        gc.setFill(Color.LIMEGREEN);
-        for (Position p : engine.getSnake().getBody()) {
-            gc.fillRect(p.getX() * 20, p.getY() * 20, 20, 20);
-        }
+        // Grid
+        drawGrid(gc, w, h);
 
         // Food
-        gc.setFill(Color.RED);
-        Position food = engine.getFood().getPosition();
-        gc.fillRect(food.getX() * 20, food.getY() * 20, 20, 20);
+        drawFood(gc, engine.getFood().getPosition());
+
+        // Snake
+        drawSnake(gc, engine.getSnake().getBody());
+
+        // Border
+        gc.setStroke(Color.web("#666666"));
+        gc.setLineWidth(3);
+        gc.strokeRect(0, 0, w, h);
+    }
+
+    private void drawGrid(GraphicsContext gc, double w, double h) {
+        gc.setStroke(Color.web("#2a2a2a"));
+        gc.setLineWidth(1);
+
+        for (int x = 0; x <= w; x += TILE_SIZE) {
+            gc.strokeLine(x, 0, x, h);
+        }
+
+        for (int y = 0; y <= h; y += TILE_SIZE) {
+            gc.strokeLine(0, y, w, y);
+        }
+    }
+
+    private void drawSnake(GraphicsContext gc, List<Position> body) {
+        for (int i = 0; i < body.size(); i++) {
+            Position p = body.get(i);
+
+            double x = p.getX() * TILE_SIZE;
+            double y = p.getY() * TILE_SIZE;
+
+            if (i == 0) {
+                // Head
+                gc.setFill(Color.web("#39d353"));
+                gc.fillRoundRect(x + 2, y + 2, TILE_SIZE - 4, TILE_SIZE - 4, 8, 8);
+
+                gc.setStroke(Color.web("#1f7a2e"));
+                gc.setLineWidth(2);
+                gc.strokeRoundRect(x + 2, y + 2, TILE_SIZE - 4, TILE_SIZE - 4, 8, 8);
+
+                // Eyes
+                gc.setFill(Color.BLACK);
+                gc.fillOval(x + 5, y + 5, 3, 3);
+                gc.fillOval(x + 12, y + 5, 3, 3);
+            } else {
+                // Body
+                gc.setFill(Color.web("#2ea043"));
+                gc.fillRoundRect(x + 3, y + 3, TILE_SIZE - 6, TILE_SIZE - 6, 6, 6);
+
+                gc.setStroke(Color.web("#1f7a2e"));
+                gc.setLineWidth(1.5);
+                gc.strokeRoundRect(x + 3, y + 3, TILE_SIZE - 6, TILE_SIZE - 6, 6, 6);
+            }
+        }
+    }
+
+    private void drawFood(GraphicsContext gc, Position food) {
+        double x = food.getX() * TILE_SIZE;
+        double y = food.getY() * TILE_SIZE;
+
+        // Apple
+        gc.setFill(Color.web("#ff4d4d"));
+        gc.fillOval(x + 3, y + 4, TILE_SIZE - 6, TILE_SIZE - 6);
+
+        // Shine
+        gc.setFill(Color.web("#ff9a9a"));
+        gc.fillOval(x + 6, y + 6, 4, 4);
+
+        // Stem
+        gc.setStroke(Color.web("#5c3b1e"));
+        gc.setLineWidth(2);
+        gc.strokeLine(x + 10, y + 3, x + 10, y + 0);
+
+        // Leaf
+        gc.setFill(Color.web("#4caf50"));
+        gc.fillOval(x + 11, y + 1, 5, 3);
     }
 
     // Score updating
@@ -106,28 +201,36 @@ public class GameView {
         highScoreLabel.setText("High Score: " + highScore);
     }
 
-    // game over
+    // Game over
     public void showGameOver(int score) {
         gameOverLabel.setText("Game Over! Score: " + score);
         overlay.setVisible(true);
+        gameOverLabel.setVisible(true);
+        restartButton.setVisible(true);
         pauseLabel.setVisible(false);
     }
 
     public void hideGameOver() {
         overlay.setVisible(false);
+        gameOverLabel.setVisible(false);
+        restartButton.setVisible(false);
+        pauseLabel.setVisible(false);
     }
 
     // Pause
     public void showPause() {
         overlay.setVisible(true);
+        gameOverLabel.setVisible(false);
+        restartButton.setVisible(false);
         pauseLabel.setVisible(true);
     }
 
     public void hidePause() {
+        overlay.setVisible(false);
         pauseLabel.setVisible(false);
     }
 
-    // Restart 
+    // Restart
     public void setRestartHandler(Runnable handler) {
         restartButton.setOnAction(e -> handler.run());
     }
@@ -136,6 +239,8 @@ public class GameView {
         return root;
     }
 }
+
+
 
 
 

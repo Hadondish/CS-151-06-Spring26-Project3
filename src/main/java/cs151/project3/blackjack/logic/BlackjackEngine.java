@@ -3,6 +3,7 @@ package cs151.project3.blackjack.logic;
 import cs151.project3.blackjack.model.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Collections;
 
 public class BlackjackEngine {
 
@@ -11,10 +12,13 @@ public class BlackjackEngine {
     private int currentPlayerIndex;
 
     public BlackjackEngine() {
-        players = new ArrayList<>();
+        players = new ArrayList<Player>();
+        deck = new ArrayList<Card>();
+        currentPlayerIndex = 0;
     }
 
     public void addDefaultPlayers() {
+        players.clear();
         createHumanPlayer("You");
         createAIPlayer("Bot1");
         createAIPlayer("Bot2");
@@ -55,6 +59,14 @@ public class BlackjackEngine {
      */
     public void startRound() {
 
+        if (players.isEmpty()) {
+            throw new IllegalStateException("No players have been added");
+        }
+
+        if (!hasDealer()) {
+            throw new IllegalStateException("A dealer must be added to start the game");
+        }
+
         // Create and shuffle the deck for the new round
         initializeDeck();
 
@@ -71,7 +83,7 @@ public class BlackjackEngine {
 
     // Shuffles the deck using Collections.shuffle for randomness
     public void shuffleDeck() {
-        java.util.Collections.shuffle(deck);
+        Collections.shuffle(deck);
     }
 
     // Draws a card from the "top" of the deck (end of the list) and returns it
@@ -95,12 +107,62 @@ public class BlackjackEngine {
 
     // Getters
     public List<Player> getPlayers() {
-        return players;
+        return new ArrayList<>(players);
     }
 
     // Returns the current player whose turn it is to act
     public Player getCurrentPlayer() {
+        if (players.isEmpty()) {
+            throw new IllegalStateException("No players available");
+        }
+        if (currentPlayerIndex < 0 || currentPlayerIndex >= players.size()) {
+            throw new IllegalStateException("Current player index is invalid");
+        }
         return players.get(currentPlayerIndex);
+    }
+
+    public HumanPlayer getHumanPlayer() {
+    for (Player player : players) {
+        if (player instanceof HumanPlayer human) {
+            return human;
+        }
+    }
+        throw new IllegalStateException("No human player found");
+    }
+
+    public boolean isHumanTurn() {
+        return getCurrentPlayer() instanceof HumanPlayer
+            && getCurrentPlayer().getState() == PlayerState.PLAYING;
+    }
+
+    // Controller helper method to handle when the human player chooses to hit. It updates the player's hand and checks if they busted. If the player busts, it advances the turn to the next player and continues the round.
+    public void handleHumanHit() {
+        Player current = getCurrentPlayer();
+
+        if (!(current instanceof HumanPlayer) || current.getState() != PlayerState.PLAYING) {
+            throw new IllegalStateException("It is not a valid human turn");
+        }
+
+        playerHit(current);
+
+        if (current.getState() != PlayerState.PLAYING) {
+            advanceTurn();
+            continueRound();
+        }
+    }
+
+    // Controller helper method to handle when the human player chooses to stand. It updates the player's state and advances the turn to the next player, which will be processed in continueRound()
+    public void handleHumanStand() {
+
+        Player current = getCurrentPlayer();
+        if (!(current instanceof HumanPlayer) || current.getState() != PlayerState.PLAYING) {
+            throw new IllegalStateException("It is not a valid human turn");
+        }
+
+        // Makes the player stand and then advances the turn to the next player, which will be processed in continueRound()
+        playerStand(current);
+        advanceTurn();
+        continueRound();
     }
 
     // Helper method to find the dealer in the list of players
@@ -115,8 +177,13 @@ public class BlackjackEngine {
 
     // Player hits, so we add a card to their hand and check if they busted
     public void playerHit(Player player) {
+        if (player.getState() != PlayerState.PLAYING) {
+            throw new IllegalStateException("Player cannot hit when not in PLAYING state");
+        }
+
         player.addCard(draw());
 
+        // Bust if over 21 after the hit
         if (player.getHandValue() > 21) {
             player.setState(PlayerState.BUSTED);
         }
@@ -124,11 +191,16 @@ public class BlackjackEngine {
 
     // Player stands, so we update their state and move to the next player
     public void playerStand(Player player) {
+
+        if (player.getState() != PlayerState.PLAYING) {
+            throw new IllegalStateException("Player cannot stand when not in PLAYING state");
+        }
+
         player.setState(PlayerState.STANDING);
     }
 
     // Advances the turn to the next player who is still playing (not stood or busted)
-    private void advanceTurn() {
+    public void advanceTurn() {
     int count = players.size();
 
     for (int i = 0; i < count; i++) {
@@ -150,43 +222,71 @@ public class BlackjackEngine {
     return true;
     }
 
+    private boolean hasDealer() {
+        for (Player player : players) {
+            if (player instanceof Dealer) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // Continues the round by processing AI and dealer turns until it's the human player's turn or the round ends
     public void continueRound() {
     while (!isRoundOver()) {
         Player current = getCurrentPlayer();
 
+        if (current.getState() != PlayerState.PLAYING) {
+            advanceTurn();
+            continue;
+        }
+
+        // Controller will handle human player's turn, so we only process AI and dealer turns here
         if (current instanceof HumanPlayer) {
             return;
         }
 
+        // For AI and dealer, we automatically decide their actions based on their logic
         if (current instanceof ComputerPlayer ai) {
+            // AI decides whether to hit or stand based on its hand value and some randomness
             if (ai.shouldHit()) {
                 playerHit(ai);
-                if (ai.getState() == PlayerState.PLAYING) {
-                    return;
+                // After the hit, if the AI is busted, we need to advance the turn to skip their next action
+                if (ai.getState() != PlayerState.PLAYING) {
+                    advanceTurn();
+                } else {
+                    continue; // If still playing, let them decide again in the next loop iteration
                 }
             } else {
+                // if not hitting, then standing
                 playerStand(ai);
+                advanceTurn();
             }
         } else if (current instanceof Dealer dealer) {
             if (dealer.shouldHit()) {
                 playerHit(dealer);
-                if (dealer.getState() == PlayerState.PLAYING) {
+                if (dealer.getState() != PlayerState.PLAYING) {
+                    advanceTurn();
+                } else {
                     continue;
                 }
             } else {
                 playerStand(dealer);
+                advanceTurn();
             }
         }
-
-        advanceTurn();
     }
-
-    settleRound();
+        // Once all players have either stood or busted, we settle the round by comparing each player's hand against the dealer's hand and updating their bets accordingly
+        settleRound();
     }
 
     // Settle bets for all players based on the dealer's hand and the outcome of the round
     public void settleRound() {
+
+        if (!isRoundOver()) {
+            throw new IllegalStateException("Cannot settle round before it is over");
+        }
+
         Dealer dealer = getDealer();
         int dealerValue = dealer.getHandValue();
         boolean dealerBusted = dealer.getState() == PlayerState.BUSTED;
@@ -210,4 +310,40 @@ public class BlackjackEngine {
             }
         }
     }
+
+    public boolean isGameOver() {
+        for (Player player : players) {
+            if (player instanceof HumanPlayer human) {
+                if (human.getMoney() <= 0) {
+                    return true; // Game over if human player runs out of money
+                }
+            }
+        }
+        return false;
+    }
+
+    // SAVE METHODS
+    public int getCurrentPlayerIndex() {
+        return currentPlayerIndex;
+    }
+
+    public void setCurrentPlayerIndex(int index) {
+        if (index < 0 || index >= players.size()) {
+            throw new IllegalArgumentException("Invalid player index: " + index);
+        }
+        this.currentPlayerIndex = index;
+    }
+
+    public void setDeck(List<Card> deck) {
+        this.deck = new ArrayList<>(deck);
+    }
+
+    public List<Card> getDeck() {
+        return new ArrayList<>(deck);
+    }
+
+    public void setPlayers(List<Player> players) {
+        this.players = new ArrayList<>(players);
+    }
+
 }

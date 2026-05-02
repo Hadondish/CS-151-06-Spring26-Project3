@@ -23,7 +23,7 @@ public abstract class Player {
     }
 
     public List<Card> getHand() {
-        return hand;
+        return new ArrayList<>(hand);
     }
     public PlayerState getState() {
         return state;

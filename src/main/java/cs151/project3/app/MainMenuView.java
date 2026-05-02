@@ -23,11 +23,20 @@ public class MainMenuView {
         Button snakeBtn = new Button("Play Snake Game");
         Button blackjackBtn = new Button("Play Blackjack");
 
+        Button game3Btn = new Button("Play Game 3");
+        Button game4Btn = new Button("Play Game 4");
+
         snakeBtn.setOnAction(e -> router.showSnakeGame());
         blackjackBtn.setOnAction(e -> router.showBlackjackMenu());
 
+        game3Btn.setOnAction(e -> router.showEmptyGame("Game 3"));
+        game4Btn.setOnAction(e -> router.showEmptyGame("Game 4"));
+
         snakeBtn.setStyle("-fx-font-size: 16px; -fx-pref-width: 200px;");
         blackjackBtn.setStyle("-fx-font-size: 16px; -fx-pref-width: 200px;");
+
+        game3Btn.setStyle("-fx-font-size: 16px; -fx-pref-width: 200px;");
+        game4Btn.setStyle("-fx-font-size: 16px; -fx-pref-width: 200px;");
 
         
         // Layout
@@ -38,7 +47,10 @@ public class MainMenuView {
                 title,
                 subtitle,
                 snakeBtn,
-                blackjackBtn
+                blackjackBtn,
+                game3Btn,
+                game4Btn
+
         );
 
         // Background Color

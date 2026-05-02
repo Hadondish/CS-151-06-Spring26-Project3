@@ -72,8 +72,8 @@ public class SnakeEngine implements Updatable {
 
     // Playing field check
     private boolean isOutOfBounds(Position p) {
-        return p.getX() <= 0 || p.getY() <= 0 ||
-               p.getX() >= width - 1 || p.getY() >= height - 1;
+        return p.getX() < 0 || p.getY() < 0 ||
+               p.getX() >= width || p.getY() >= height;
     }
 
     public void changeDirection(Direction dir) {

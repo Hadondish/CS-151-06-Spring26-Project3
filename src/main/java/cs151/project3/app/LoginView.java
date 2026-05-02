@@ -28,8 +28,13 @@ public class LoginView {
         PasswordField passwordField = new PasswordField();
         passwordField.setPromptText("Password");
 
+
         Button loginBtn = new Button("Log In");
         Button createBtn = new Button("Create Account");
+
+        loginBtn.setDefaultButton(true);
+        usernameField.setOnAction(e -> loginBtn.fire());
+        passwordField.setOnAction(e -> loginBtn.fire());
 
         loginBtn.setOnAction(e -> {
             boolean ok = AuthService.login(
@@ -55,5 +60,6 @@ public class LoginView {
         return root;
     }
 }
+
 
 

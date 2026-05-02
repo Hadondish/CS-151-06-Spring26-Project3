@@ -1,8 +1,6 @@
 package cs151.project3.manager.model;
 
 
-
-
 public class User {
 
     // Username of the account

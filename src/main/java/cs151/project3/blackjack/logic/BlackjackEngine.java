@@ -12,7 +12,9 @@ public class BlackjackEngine {
     private int currentPlayerIndex;
 
     public BlackjackEngine() {
-        players = new ArrayList<>();
+        players = new ArrayList<Player>();
+        deck = new ArrayList<Card>();
+        currentPlayerIndex = 0;
     }
 
     public void addDefaultPlayers() {
@@ -81,7 +83,7 @@ public class BlackjackEngine {
 
     // Shuffles the deck using Collections.shuffle for randomness
     public void shuffleDeck() {
-        java.util.Collections.shuffle(deck);
+        Collections.shuffle(deck);
     }
 
     // Draws a card from the "top" of the deck (end of the list) and returns it
@@ -105,11 +107,17 @@ public class BlackjackEngine {
 
     // Getters
     public List<Player> getPlayers() {
-        return Collections.unmodifiableList(players);
+        return new ArrayList<>(players);
     }
 
     // Returns the current player whose turn it is to act
     public Player getCurrentPlayer() {
+        if (players.isEmpty()) {
+            throw new IllegalStateException("No players available");
+        }
+        if (currentPlayerIndex < 0 || currentPlayerIndex >= players.size()) {
+            throw new IllegalStateException("Current player index is invalid");
+        }
         return players.get(currentPlayerIndex);
     }
 
@@ -274,6 +282,11 @@ public class BlackjackEngine {
 
     // Settle bets for all players based on the dealer's hand and the outcome of the round
     public void settleRound() {
+
+        if (!isRoundOver()) {
+            throw new IllegalStateException("Cannot settle round before it is over");
+        }
+
         Dealer dealer = getDealer();
         int dealerValue = dealer.getHandValue();
         boolean dealerBusted = dealer.getState() == PlayerState.BUSTED;
@@ -323,6 +336,10 @@ public class BlackjackEngine {
 
     public void setDeck(List<Card> deck) {
         this.deck = new ArrayList<>(deck);
+    }
+
+    public List<Card> getDeck() {
+        return new ArrayList<>(deck);
     }
 
     public void setPlayers(List<Player> players) {

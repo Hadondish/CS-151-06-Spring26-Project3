@@ -15,13 +15,10 @@ import javafx.scene.paint.Color;
 import java.util.List;
 import java.util.function.Consumer;
 
-/**
- * Main blackjack game scene. Aesthetic: refined casino — deep emerald felt
- * with antique gold accents and serif typography for branding.
- */
+// Main game screen. Dealer at top, 3 players in center, controls at bottom
 public class BlackjackGameView {
 
-    // Refined casino palette
+    // color palette, keeping these as constants so it's easy to change later
     private static final String COLOR_CREAM = "#faf6e9";
     private static final String COLOR_GOLD = "#d4af37";
     private static final String COLOR_GOLD_DARK = "#b8860b";
@@ -29,8 +26,7 @@ public class BlackjackGameView {
     private static final String COLOR_BUTTON_BG_HOVER = "#264a31";
     private static final String COLOR_BUTTON_BG_DISABLED = "#2a2e2a";
 
-    // Radial gradient: brighter green pooling in the center, darker at the edges
-    // Mimics overhead lighting on real felt
+    // radial gradient so the center looks brighter (like a light above the table)
     private static final String FELT_GRADIENT =
             "-fx-background-color: radial-gradient(" +
                     "center 50% 40%, radius 75%, " +
@@ -39,7 +35,6 @@ public class BlackjackGameView {
 
     private final BorderPane root;
     private final PlayerPane dealerPane;
-    private final HBox playersRow;
     private final Label statusLabel;
     private final Label turnLabel;
     private final Button hitButton;
@@ -56,24 +51,23 @@ public class BlackjackGameView {
         root.setPadding(new Insets(28));
         root.setStyle(FELT_GRADIENT);
 
-        // ---------- TOP: dealer ----------
+        // dealer goes at the top
         dealerPane = new PlayerPane(true);
         VBox topBox = new VBox(dealerPane);
         topBox.setAlignment(Pos.CENTER);
         topBox.setPadding(new Insets(0, 0, 20, 0));
         root.setTop(topBox);
 
-        // ---------- CENTER: 3 players ----------
+        // 3 player panes in the center row (left = bot1, center = human, right = bot2)
         leftPlayerPane = new PlayerPane(false);
         centerPlayerPane = new PlayerPane(false);
         rightPlayerPane = new PlayerPane(false);
 
-        playersRow = new HBox(28, leftPlayerPane, centerPlayerPane, rightPlayerPane);
+        HBox playersRow = new HBox(28, leftPlayerPane, centerPlayerPane, rightPlayerPane);
         playersRow.setAlignment(Pos.CENTER);
         root.setCenter(playersRow);
 
-        // ---------- BOTTOM: status + controls ----------
-        // Turn label — large gold serif
+        // turn label shows whose turn it is in big gold text
         turnLabel = new Label("");
         turnLabel.setStyle(
                 "-fx-font-family: 'Georgia', 'Palatino', serif;" +
@@ -87,7 +81,6 @@ public class BlackjackGameView {
         turnGlow.setColor(Color.web(COLOR_GOLD, 0.5));
         turnLabel.setEffect(turnGlow);
 
-        // Status label — cream, lighter
         statusLabel = new Label("");
         statusLabel.setStyle(
                 "-fx-font-size: 14px;" +
@@ -95,13 +88,11 @@ public class BlackjackGameView {
                         "-fx-font-style: italic;"
         );
 
-        // Buttons — dark with gold accents
         hitButton = makeCasinoButton("Hit", 100);
         standButton = makeCasinoButton("Stand", 100);
         placeBetButton = makeCasinoButton("Place Bet", 110);
         saveButton = makeCasinoButton("Save Game", 120);
 
-        // Bet input — styled to match
         betField = new TextField();
         betField.setPromptText("Bet amount");
         betField.setPrefWidth(130);
@@ -116,7 +107,7 @@ public class BlackjackGameView {
                         "-fx-border-radius: 6;"
         );
 
-        // Spacer between play controls and save button
+        // small gap between the game buttons and the save button
         Label spacer = new Label("    ");
 
         HBox controlsRow = new HBox(12, hitButton, standButton, betField, placeBetButton, spacer, saveButton);
@@ -128,10 +119,9 @@ public class BlackjackGameView {
         root.setBottom(bottomBox);
     }
 
-    /**
-     * Creates a casino-themed button — dark green background, gold border + text,
-     * with hover and disabled states.
-     */
+    // gold-bordered button used for all controls in the game
+    // need the disabled style listener because JavaFX doesn't apply CSS to
+    // disabled buttons the way you'd expect
     private Button makeCasinoButton(String text, double width) {
         Button btn = new Button(text);
         btn.setPrefWidth(width);
@@ -154,7 +144,6 @@ public class BlackjackGameView {
 
         btn.setStyle(baseStyle);
 
-        // Hover effect
         btn.setOnMouseEntered(e -> {
             if (!btn.isDisabled()) btn.setStyle(hoverStyle);
         });
@@ -162,7 +151,6 @@ public class BlackjackGameView {
             if (!btn.isDisabled()) btn.setStyle(baseStyle);
         });
 
-        // Disabled state listener — refresh style on enable/disable
         btn.disabledProperty().addListener((obs, oldVal, newVal) -> {
             if (newVal) {
                 btn.setStyle(
@@ -186,6 +174,7 @@ public class BlackjackGameView {
 
     public BorderPane getRoot() { return root; }
 
+    // re-renders all 3 center player panes from current game state
     public void renderPlayers(List<Player> players, Player currentPlayer) {
         if (players.size() >= 3) {
             leftPlayerPane.update(players.get(0), false, players.get(0) == currentPlayer);
@@ -201,11 +190,13 @@ public class BlackjackGameView {
     public void setTurnText(String text) { turnLabel.setText(text); }
     public void setStatusText(String text) { statusLabel.setText(text); }
 
+    // hit/stand only enabled during the human's turn
     public void setHitStandEnabled(boolean enabled) {
         hitButton.setDisable(!enabled);
         standButton.setDisable(!enabled);
     }
 
+    // bet controls only enabled during the betting phase
     public void setBettingEnabled(boolean enabled) {
         betField.setDisable(!enabled);
         placeBetButton.setDisable(!enabled);
@@ -218,6 +209,5 @@ public class BlackjackGameView {
     }
     public void onSave(Runnable handler) { saveButton.setOnAction(e -> handler.run()); }
 
-    public void clearBetField() { betField.clear(); }
     public void clearBetInput() { betField.clear(); }
 }

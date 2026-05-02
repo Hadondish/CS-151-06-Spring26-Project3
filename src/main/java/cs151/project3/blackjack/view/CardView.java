@@ -10,25 +10,18 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 
-/**
- * Renders a single playing card with authentic design:
- *   - corner ranks (top-left + bottom-right rotated)
- *   - large center suit
- *   - cream-white background (not harsh white)
- *   - drop shadow for depth on the felt
- */
+// renders one playing card - either face up or face down
 public class CardView extends StackPane {
 
     private static final double CARD_WIDTH = 78;
     private static final double CARD_HEIGHT = 110;
 
-    // Refined color palette
-    private static final String CARD_BG = "#faf6e9";           // cream, not pure white
-    private static final String CARD_BORDER = "#1a1a1a";       // near-black
-    private static final String CARD_BACK_BG = "#1a3a6e";      // deep navy
-    private static final String CARD_BACK_PATTERN = "#d4af37"; // antique gold
-    private static final String COLOR_RED = "#9b3232";         // burgundy red
-    private static final String COLOR_BLACK = "#0d0d0d";       // soft black
+    private static final String CARD_BG = "#faf6e9";
+    private static final String CARD_BORDER = "#1a1a1a";
+    private static final String CARD_BACK_BG = "#1a3a6e";
+    private static final String CARD_BACK_COLOR = "#d4af37";
+    private static final String COLOR_RED = "#9b3232";
+    private static final String COLOR_BLACK = "#0d0d0d";
 
     public CardView(Card card, boolean faceDown) {
         setPrefSize(CARD_WIDTH, CARD_HEIGHT);
@@ -36,7 +29,6 @@ public class CardView extends StackPane {
         setMaxSize(CARD_WIDTH, CARD_HEIGHT);
         setAlignment(Pos.CENTER);
 
-        // Subtle drop shadow — makes the card feel like it's resting on the felt
         DropShadow shadow = new DropShadow();
         shadow.setRadius(4);
         shadow.setOffsetY(2);
@@ -56,7 +48,6 @@ public class CardView extends StackPane {
         boolean isRed = card.getSuit() == Suit.HEARTS || card.getSuit() == Suit.DIAMONDS;
         String inkColor = isRed ? COLOR_RED : COLOR_BLACK;
 
-        // Card surface — cream white with thin dark border
         setStyle(
                 "-fx-background-color: " + CARD_BG + ";" +
                         "-fx-border-color: " + CARD_BORDER + ";" +
@@ -65,18 +56,17 @@ public class CardView extends StackPane {
                         "-fx-border-radius: 6;"
         );
 
-        // Top-left corner: small rank + suit, vertically stacked
+        // top-left corner rank/suit
         VBox topCorner = makeCornerLabel(rankText, suitText, inkColor);
         StackPane.setAlignment(topCorner, Pos.TOP_LEFT);
         StackPane.setMargin(topCorner, new javafx.geometry.Insets(6, 0, 0, 6));
 
-        // Bottom-right corner: same, rotated 180 degrees (like a real card)
+        // bottom-right corner is the same but rotated 180 like a real card
         VBox bottomCorner = makeCornerLabel(rankText, suitText, inkColor);
         bottomCorner.setRotate(180);
         StackPane.setAlignment(bottomCorner, Pos.BOTTOM_RIGHT);
         StackPane.setMargin(bottomCorner, new javafx.geometry.Insets(0, 6, 6, 0));
 
-        // Center: large suit symbol
         Label centerSuit = new Label(suitText);
         centerSuit.setStyle(
                 "-fx-font-size: 36px;" +
@@ -102,32 +92,32 @@ public class CardView extends StackPane {
                         "-fx-text-fill: " + color + ";"
         );
 
+        // negative spacing so rank and suit sit close together like on a real card
         VBox box = new VBox(-2, rankLabel, suitLabel);
         box.setAlignment(Pos.CENTER);
         return box;
     }
 
     private void renderFaceDown() {
-        // Patterned card back — navy with gold ornament suggestion
         setStyle(
                 "-fx-background-color: " + CARD_BACK_BG + ";" +
-                        "-fx-border-color: " + CARD_BACK_PATTERN + ";" +
+                        "-fx-border-color: " + CARD_BACK_COLOR + ";" +
                         "-fx-border-width: 2;" +
                         "-fx-background-radius: 6;" +
                         "-fx-border-radius: 6;"
         );
 
-        // Decorative center ornament
-        Label ornament = new Label("\u2666");  // diamond mark as a simple monogram
+        Label ornament = new Label("\u2666");
         ornament.setStyle(
                 "-fx-font-size: 28px;" +
-                        "-fx-text-fill: " + CARD_BACK_PATTERN + ";"
+                        "-fx-text-fill: " + CARD_BACK_COLOR + ";"
         );
 
         getChildren().clear();
         getChildren().add(ornament);
     }
 
+    // maps Rank enum to short display string
     private String getRankSymbol(Rank rank) {
         if (rank == null) return "?";
         switch (rank) {
@@ -148,6 +138,7 @@ public class CardView extends StackPane {
         }
     }
 
+    // maps Suit enum to unicode symbol
     private String getSuitSymbol(Suit suit) {
         if (suit == null) return "?";
         switch (suit) {

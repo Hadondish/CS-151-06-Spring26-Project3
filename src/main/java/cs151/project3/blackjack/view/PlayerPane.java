@@ -12,13 +12,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 
-/**
- * Displays one player's area with refined casino aesthetic:
- *   - cream-colored serif name (luxurious feel)
- *   - status color-coded (red bust, blue stand, gray playing)
- *   - drop shadow for depth on the felt
- *   - glowing gold border when it's their turn
- */
+// shows one player's area: name, status, cards, hand value, money/bet
 public class PlayerPane extends VBox {
 
     private final Label nameLabel;
@@ -28,7 +22,6 @@ public class PlayerPane extends VBox {
     private final HBox cardRow;
     private final boolean isDealer;
 
-    // Refined casino palette
     private static final String COLOR_CREAM = "#faf6e9";
     private static final String COLOR_GOLD = "#d4af37";
     private static final String COLOR_GOLD_DARK = "#b8860b";
@@ -44,24 +37,24 @@ public class PlayerPane extends VBox {
 
     private static final String STYLE_NORMAL =
             "-fx-background-color: " + COLOR_PANE_BG + ";" +
-            "-fx-border-color: " + COLOR_GOLD_DARK + ";" +
-            "-fx-border-width: 1.5;" +
-            "-fx-border-radius: 10;" +
-            "-fx-background-radius: 10;" +
-            "-fx-padding: 14;";
+                    "-fx-border-color: " + COLOR_GOLD_DARK + ";" +
+                    "-fx-border-width: 1.5;" +
+                    "-fx-border-radius: 10;" +
+                    "-fx-background-radius: 10;" +
+                    "-fx-padding: 14;";
 
     private static final String STYLE_ACTIVE =
             "-fx-background-color: " + COLOR_PANE_BG + ";" +
-            "-fx-border-color: " + COLOR_GOLD + ";" +
-            "-fx-border-width: 3;" +
-            "-fx-border-radius: 10;" +
-            "-fx-background-radius: 10;" +
-            "-fx-padding: 12.5;";
+                    "-fx-border-color: " + COLOR_GOLD + ";" +
+                    "-fx-border-width: 3;" +
+                    "-fx-border-radius: 10;" +
+                    "-fx-background-radius: 10;" +
+                    "-fx-padding: 12.5;";
 
     public PlayerPane(boolean isDealer) {
         this.isDealer = isDealer;
 
-        // Lock pane size — prevents JavaFX from stretching to fill its parent
+        // fix pref/min/max to the same value so JavaFX doesn't stretch the pane
         if (isDealer) {
             setPrefSize(DEALER_PANE_WIDTH, DEALER_PANE_HEIGHT);
             setMinSize(DEALER_PANE_WIDTH, DEALER_PANE_HEIGHT);
@@ -72,43 +65,38 @@ public class PlayerPane extends VBox {
             setMaxSize(PANE_WIDTH, PANE_HEIGHT);
         }
 
-        // Drop shadow makes the pane feel like it's floating slightly above the felt
         DropShadow shadow = new DropShadow();
         shadow.setRadius(8);
         shadow.setOffsetY(3);
         shadow.setColor(Color.color(0, 0, 0, 0.5));
         setEffect(shadow);
 
-        // Name — Georgia serif for that refined casino feel
         nameLabel = new Label();
         nameLabel.setStyle(
                 "-fx-font-family: 'Georgia', 'Palatino', serif;" +
-                "-fx-font-size: 18px;" +
-                "-fx-font-weight: bold;" +
-                "-fx-text-fill: " + COLOR_CREAM + ";"
+                        "-fx-font-size: 18px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-text-fill: " + COLOR_CREAM + ";"
         );
 
-        // Status — color changes based on state
+        // status style is set dynamically in update() since it changes per state
         statusLabel = new Label();
-        // Style applied dynamically in update()
 
-        // Value — cream, refined
         valueLabel = new Label();
         valueLabel.setStyle(
                 "-fx-font-family: 'Georgia', 'Palatino', serif;" +
-                "-fx-font-size: 14px;" +
-                "-fx-text-fill: " + COLOR_CREAM + ";"
+                        "-fx-font-size: 14px;" +
+                        "-fx-text-fill: " + COLOR_CREAM + ";"
         );
 
-        // Money — gold accent
         moneyLabel = new Label();
         moneyLabel.setStyle(
                 "-fx-font-size: 12px;" +
-                "-fx-font-weight: bold;" +
-                "-fx-text-fill: " + COLOR_GOLD + ";"
+                        "-fx-font-weight: bold;" +
+                        "-fx-text-fill: " + COLOR_GOLD + ";"
         );
 
-        // Card row — reserve less space for dealer (pane is shorter)
+        // dealer pane is shorter so give the card row less reserved height
         cardRow = new HBox(8);
         cardRow.setAlignment(Pos.CENTER);
         cardRow.setMinHeight(isDealer ? 90 : 118);
@@ -122,24 +110,23 @@ public class PlayerPane extends VBox {
     public void update(Player player, boolean hideSecondCard, boolean isCurrentTurn) {
         nameLabel.setText(player.getName());
 
-        // Status text + color based on state
         PlayerState state = player.getState();
         statusLabel.setText(formatStatus(state));
         statusLabel.setStyle(
                 "-fx-font-size: 12px;" +
-                "-fx-font-weight: bold;" +
-                "-fx-text-fill: " + statusColor(state) + ";" +
-                "-fx-font-style: italic;"
+                        "-fx-font-weight: bold;" +
+                        "-fx-text-fill: " + statusColor(state) + ";" +
+                        "-fx-font-style: italic;"
         );
 
-        // Value (hide while dealer's hole card is hidden — would spoil things)
+        // hide value when dealer still has a face-down card
         if (hideSecondCard && player.getHand().size() >= 2) {
             valueLabel.setText("Value: ?");
         } else {
             valueLabel.setText("Value: " + player.getHandValue());
         }
 
-        // Money / bet (only for Bettable players)
+        // dealer doesn't have money/bet so skip that row for them
         if (!isDealer && player instanceof Bettable) {
             Bettable b = (Bettable) player;
             moneyLabel.setText("$" + b.getMoney() + "   Bet: $" + b.getCurrentBet());
@@ -149,7 +136,6 @@ public class PlayerPane extends VBox {
             moneyLabel.setVisible(false);
         }
 
-        // Cards
         cardRow.getChildren().clear();
         int index = 0;
         for (Card card : player.getHand()) {
@@ -158,7 +144,6 @@ public class PlayerPane extends VBox {
             index++;
         }
 
-        // Active turn highlight: gold border + subtle glow
         if (isCurrentTurn) {
             setStyle(STYLE_ACTIVE);
             Glow glow = new Glow(0.4);
@@ -180,9 +165,9 @@ public class PlayerPane extends VBox {
     private String formatStatus(PlayerState state) {
         if (state == null) return "";
         switch (state) {
-            case PLAYING:  return "— playing —";
-            case STANDING: return "— standing —";
-            case BUSTED:   return "— busted —";
+            case PLAYING:  return "playing";
+            case STANDING: return "standing";
+            case BUSTED:   return "busted!";
             default:       return "";
         }
     }

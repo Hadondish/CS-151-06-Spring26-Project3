@@ -6,6 +6,7 @@ import cs151.project3.blackjack.model.Suit;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.effect.DropShadow;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
@@ -81,23 +82,25 @@ public class CardView extends StackPane {
     private VBox makeCornerLabel(String rank, String suit, String color) {
         Label rankLabel = new Label(rank);
         rankLabel.setStyle(
-                "-fx-font-size: 14px;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-text-fill: " + color + ";"
+                "-fx-font-size: 11px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-text-fill: " + color + ";"
         );
 
         Label suitLabel = new Label(suit);
         suitLabel.setStyle(
-                "-fx-font-size: 12px;" +
-                        "-fx-text-fill: " + color + ";"
+                "-fx-font-size: 10px;" +
+                "-fx-text-fill: " + color + ";"
         );
 
-        // negative spacing so rank and suit sit close together like on a real card
-        VBox box = new VBox(-2, rankLabel, suitLabel);
+        VBox box = new VBox(0, rankLabel, suitLabel);
         box.setAlignment(Pos.CENTER);
+
+        // IMPORTANT: stops VBox from stretching across the whole card
+        box.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+
         return box;
     }
-
     private void renderFaceDown() {
         setStyle(
                 "-fx-background-color: " + CARD_BACK_BG + ";" +

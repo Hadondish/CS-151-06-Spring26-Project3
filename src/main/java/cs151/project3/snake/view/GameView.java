@@ -232,4 +232,21 @@ public class GameView {
     public StackPane getRoot() {
         return root;
     }
+
+    // Testing Getters
+    public String getScoreText() {
+        return scoreLabel.getText();
+    }
+
+    public String getPauseText() {
+        return pauseLabel.getText();
+    }
+
+    public String getGameOverText() {
+        return gameOverLabel.getText();
+    }
+
+    public Button getRestartButton() {
+        return restartButton;
+    }
 }

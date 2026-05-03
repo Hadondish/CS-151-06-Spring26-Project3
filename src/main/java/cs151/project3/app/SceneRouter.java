@@ -12,6 +12,7 @@ import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.input.KeyCode;
 import javafx.stage.Stage;
+import javafx.scene.Node;
 
 import javafx.application.Platform;
 import java.util.function.Consumer;
@@ -120,6 +121,12 @@ public class SceneRouter {
             Platform.runLater(() -> view.getRoot().requestFocus());
 
         });
+    }
+
+    public void showEmptyGame(String gameName) {
+        EmptyGameView view = new EmptyGameView(this, gameName);
+        setCenter(view.getRoot());
+        keyHandler = null;
     }
 
     // Create helpers

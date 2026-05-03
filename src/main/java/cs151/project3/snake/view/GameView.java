@@ -11,6 +11,10 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+
+import java.util.List;
 
 import java.util.List;
 
@@ -31,7 +35,7 @@ public class GameView {
 
     public GameView(int cols, int rows) {
 
-        canvas = new Canvas(cols * 20, rows * 20);
+        canvas = new Canvas(cols * TILE_SIZE, rows * TILE_SIZE);
 
         // Root
         root = new StackPane();

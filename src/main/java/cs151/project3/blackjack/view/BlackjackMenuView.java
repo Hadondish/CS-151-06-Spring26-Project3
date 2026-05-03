@@ -8,16 +8,13 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextInputDialog;
 import javafx.scene.effect.DropShadow;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 
-/**
- * Blackjack menu — dramatic title and refined entry buttons.
- * Aesthetic matches the game scene (deep emerald felt + antique gold).
- */
+// Entry screen for blackjack: shows start/load options
 public class BlackjackMenuView {
 
+    // same color palette as the game screen so they match
     private static final String COLOR_CREAM = "#faf6e9";
     private static final String COLOR_GOLD = "#d4af37";
     private static final String COLOR_GOLD_DARK = "#b8860b";
@@ -34,7 +31,7 @@ public class BlackjackMenuView {
 
     public BlackjackMenuView(SceneRouter router) {
 
-        // Decorative card-suit flourish above title
+        // suit symbols at the top as decoration
         Label flourish = new Label("\u2660  \u2665  \u2666  \u2663");
         flourish.setStyle(
                 "-fx-font-size: 28px;" +
@@ -46,7 +43,6 @@ public class BlackjackMenuView {
         flourishGlow.setColor(Color.web(COLOR_GOLD, 0.6));
         flourish.setEffect(flourishGlow);
 
-        // Title — large serif with gold glow
         Label title = new Label("Blackjack");
         title.setStyle(
                 "-fx-font-family: 'Georgia', 'Palatino', serif;" +
@@ -61,7 +57,6 @@ public class BlackjackMenuView {
         titleGlow.setOffsetY(2);
         title.setEffect(titleGlow);
 
-        // Subtitle in cream
         Label subtitle = new Label("— a refined card game —");
         subtitle.setStyle(
                 "-fx-font-family: 'Georgia', 'Palatino', serif;" +
@@ -70,11 +65,9 @@ public class BlackjackMenuView {
                         "-fx-font-style: italic;"
         );
 
-        // Decorative divider line
         Label divider = new Label("\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500");
         divider.setStyle("-fx-text-fill: " + COLOR_GOLD_DARK + ";");
 
-        // Buttons
         Button startBtn = makeMenuButton("Start New Game");
         startBtn.setOnAction(e -> router.showBlackjackGame());
 
@@ -107,6 +100,7 @@ public class BlackjackMenuView {
         root.setStyle(FELT_GRADIENT);
     }
 
+    // bigger version of the casino button style for the menu
     private Button makeMenuButton(String text) {
         Button btn = new Button(text);
         btn.setPrefWidth(260);

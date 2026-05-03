@@ -1,5 +1,7 @@
 package cs151.project3.snake.view;
 
+import java.util.List;
+
 import cs151.project3.snake.logic.SnakeEngine;
 import cs151.project3.snake.model.Direction;
 import cs151.project3.snake.model.Position;
@@ -11,14 +13,10 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
-
-import java.util.List;
-
-import java.util.List;
 
 public class GameView {
+
+    private static final int TILE_SIZE = 20;
 
     private final StackPane root;
     private final Canvas canvas;

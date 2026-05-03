@@ -1,8 +1,12 @@
 package cs151.project3.snake.logic;
 
-import cs151.project3.snake.interfaces.Updatable;
-import cs151.project3.snake.model.*;
 import cs151.project3.persistence.FileManager;
+import cs151.project3.snake.interfaces.Updatable;
+import cs151.project3.snake.model.Direction;
+import cs151.project3.snake.model.Food;
+import cs151.project3.snake.model.Position;
+import cs151.project3.snake.model.Snake;
+import cs151.project3.snake.model.Wall;
 
 public class SnakeEngine implements Updatable {
 
@@ -32,7 +36,6 @@ public class SnakeEngine implements Updatable {
 
         food = new Food(width, height, snake.getBody());
 
-        // Wall boundary
         wall = new Wall(width, height);
 
         score = 0;
@@ -49,7 +52,7 @@ public class SnakeEngine implements Updatable {
 
         Position nextHead = snake.getHead().move(snake.getDirection());
 
-        // Get the wall, and check for collisions
+        // Wall + self collision
         if (wall.isCollision(nextHead) || snake.getBody().contains(nextHead)) {
             gameOver = true;
             return;
@@ -71,7 +74,9 @@ public class SnakeEngine implements Updatable {
         }
     }
 
+    // Pause inputs guard for direction
     public void changeDirection(Direction dir) {
+        if (paused || gameOver) return; // Block directions from user when paused
         snake.changeDirection(dir);
     }
 

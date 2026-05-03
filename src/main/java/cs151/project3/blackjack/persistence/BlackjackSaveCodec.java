@@ -15,22 +15,17 @@ import cs151.project3.blackjack.model.PlayerState;
 import cs151.project3.blackjack.model.Rank;
 import cs151.project3.blackjack.model.Suit;
 
-/**
- * Responsible for encoding and decoding Blackjack game state
- * into a copy-pasteable save string.
- */
+// turns the game state into a string we can save, and turns it back into a game state when loaded
 public class BlackjackSaveCodec {
 
     public String encode(BlackjackEngine engine) {
-
-        // use StringBuilder
         StringBuilder sb = new StringBuilder();
 
-        // Engine state first
+        // engine state goes first
         sb.append("CURRENT=").append(engine.getCurrentPlayerIndex()).append("\n");
         sb.append("DECK=").append(encodeCards(engine.getDeck())).append("\n");
 
-        // Players next
+        // then each player on its own line
         for (Player player : engine.getPlayers()) {
             sb.append("PLAYER=").append(encodePlayer(player)).append("\n");
         }
@@ -43,23 +38,31 @@ public class BlackjackSaveCodec {
             throw new IllegalArgumentException("Save string cannot be empty");
         }
 
-        String[] lines = data.split("\\R");
+        // if newlines got lost (text area wrapping, copy/paste issues),
+        // put them back by splitting before each keyword
+        String fixed = data
+                .replace("CURRENT=", "\nCURRENT=")
+                .replace("DECK=", "\nDECK=")
+                .replace("PLAYER=", "\nPLAYER=");
+
+        String[] lines = fixed.split("\\R");
 
         int currentPlayerIndex = 0;
         List<Card> deck = new ArrayList<>();
         List<Player> players = new ArrayList<>();
 
         for (String line : lines) {
+            line = line.trim();
             if (line.isBlank()) {
                 continue;
             }
 
             if (line.startsWith("CURRENT=")) {
-                currentPlayerIndex = Integer.parseInt(line.substring("CURRENT=".length()));
+                currentPlayerIndex = Integer.parseInt(line.substring("CURRENT=".length()).trim());
             } else if (line.startsWith("DECK=")) {
-                deck = decodeCards(line.substring("DECK=".length()));
+                deck = decodeCards(line.substring("DECK=".length()).trim());
             } else if (line.startsWith("PLAYER=")) {
-                players.add(decodePlayer(line.substring("PLAYER=".length())));
+                players.add(decodePlayer(line.substring("PLAYER=".length()).trim()));
             } else {
                 throw new IllegalArgumentException("Invalid save line: " + line);
             }
@@ -73,6 +76,7 @@ public class BlackjackSaveCodec {
         String name = player.getName();
         String state = player.getState().name();
 
+        // dealer doesn't bet, so default these to 0
         int money = 0;
         int currentBet = 0;
 
@@ -86,15 +90,14 @@ public class BlackjackSaveCodec {
 
     private Player decodePlayer(String text) {
 
-        // Split on pipe but allow empty fields
+        // split on pipes, allow empty fields
         String[] parts = text.split("\\|", -1);
 
-        // Expecting 6 parts: type, name, state, money, currentBet, hand
+        // need 6 parts: type, name, state, money, bet, hand
         if (parts.length != 6) {
             throw new IllegalArgumentException("Invalid player format: " + text);
         }
 
-        // Extract fields
         String type = parts[0];
         String name = parts[1];
         PlayerState state = PlayerState.valueOf(parts[2]);
@@ -104,7 +107,7 @@ public class BlackjackSaveCodec {
 
         Player player;
 
-        // Build player based on type
+        // make the right kind of player
         switch (type) {
             case "HumanPlayer":
                 player = new HumanPlayer(name);
@@ -119,26 +122,30 @@ public class BlackjackSaveCodec {
                 throw new IllegalArgumentException("Unknown player type: " + type);
         }
 
-        // Restore hand and state
+        // restore hand and state
         player.clearHand();
         for (Card card : hand) {
             player.addCard(card);
         }
         player.setState(state);
 
-        // Restore bettable fields if applicable
+        // restore money and bet for players that can bet
         if (player instanceof Bettable bettable) {
-            bettable.setMoney(money);
+            // if the player went all-in, money is 0 but bet is positive
+            // setCurrentBet checks bet against money, so we set money high first then put it back
+            int safeMoney = Math.max(money, currentBet);
+            bettable.setMoney(safeMoney);
             bettable.setCurrentBet(currentBet);
+            if (safeMoney != money) {
+                bettable.setMoney(money);
+            }
         }
 
         return player;
     }
 
-    // Helper methods to encode/decode card lists as comma-separated suit-rank pairs
+    // turn a list of cards into "SUIT-RANK,SUIT-RANK,..."
     private String encodeCards(List<Card> cards) {
-
-        // Using a StringJoiner to build comma-separated list
         StringJoiner joiner = new StringJoiner(",");
 
         for (Card card : cards) {
@@ -148,6 +155,7 @@ public class BlackjackSaveCodec {
         return joiner.toString();
     }
 
+    // turn "SUIT-RANK,SUIT-RANK,..." back into a list of cards
     private List<Card> decodeCards(String text) {
         List<Card> cards = new ArrayList<>();
 

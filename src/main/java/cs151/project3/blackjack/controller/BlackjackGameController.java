@@ -8,6 +8,7 @@ import cs151.project3.blackjack.model.Dealer;
 import cs151.project3.blackjack.model.HumanPlayer;
 import cs151.project3.blackjack.model.Player;
 import cs151.project3.blackjack.model.PlayerState;
+import cs151.project3.blackjack.persistence.BlackjackSaveManager;
 import cs151.project3.blackjack.view.BlackjackGameView;
 import javafx.scene.control.Alert;
 import javafx.scene.control.TextArea;
@@ -17,24 +18,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Glue between BlackjackGameView and BlackjackEngine.
- *
- * Responsibilities:
- *   - Listen to view events (Hit / Stand / Place Bet / Save)
- *   - Call the engine
- *   - Re-render the view from updated state
- *   - Drive bots and dealer automatically after the human acts
- *
- * The controller has NO game rules — only orchestration. All game logic
- * lives in the engine.
- *
- * Workaround note: BlackjackEngine.advanceTurn() is private, so this
- * controller drives bots/dealer manually using their shouldHit() methods.
- * Once advanceTurn() is exposed (or continueRound() is updated to skip
- * past non-PLAYING humans), this can be simplified to a single
- * engine.continueRound() call after the human's turn.
- */
+// connects the game view to the engine
+// listens to button clicks, calls the engine, then updates the view
 public class BlackjackGameController {
 
     private final BlackjackGameView view;
@@ -42,8 +27,7 @@ public class BlackjackGameController {
 
     private BlackjackEngine engine;
 
-    // Convenience handles into engine.getPlayers() — looked up after startRound().
-    // Engine owns the real list; these are read-only references.
+    // shortcut references to the players so we don't have to look them up every time
     private HumanPlayer human;
     private ComputerPlayer bot1;
     private ComputerPlayer bot2;
@@ -51,7 +35,7 @@ public class BlackjackGameController {
 
     private boolean roundOver = false;
 
-    // Track money before settlement so we can show "+$50 / -$50" feedback.
+    // remember each player's money before the round ends so we can show how much they won/lost
     private final Map<Player, Integer> moneyBeforeSettlement = new HashMap<>();
 
     public BlackjackGameController(BlackjackGameView view, SceneRouter router) {
@@ -67,8 +51,6 @@ public class BlackjackGameController {
         view.onSave(this::onSave);
     }
 
-    // ---------- Entry points ----------
-
     public void startNewGame() {
         engine = new BlackjackEngine();
         engine.createHumanPlayer("You");
@@ -76,8 +58,7 @@ public class BlackjackGameController {
         engine.createAIPlayer("Bot 2");
         engine.createDealer();
 
-        // Cache typed references for convenience. Order matches addDefaultPlayers():
-        // [HumanPlayer, ComputerPlayer, ComputerPlayer, Dealer]
+        // grab the players in order: human, bot1, bot2, dealer
         List<Player> players = engine.getPlayers();
         human  = (HumanPlayer)    players.get(0);
         bot1   = (ComputerPlayer) players.get(1);
@@ -88,13 +69,41 @@ public class BlackjackGameController {
     }
 
     public void loadGame(String saveStateString) {
-        // Save codec is not implemented yet. When ready, this method will
-        // decode the string and restore engine state.
-        startNewGame();
-        view.setStatusText("Load not implemented yet — started a new game instead.");
-    }
+        engine = new BlackjackEngine();
+        BlackjackSaveManager manager = new BlackjackSaveManager(engine);
 
-    // ---------- Phases ----------
+        try {
+            manager.loadFromString(saveStateString);
+        } catch (Exception ex) {
+            // bad save string, just start a new game
+            startNewGame();
+            view.setStatusText("Could not load save: " + ex.getMessage());
+            return;
+        }
+
+        // grab references to the loaded players
+        List<Player> players = engine.getPlayers();
+        human  = (HumanPlayer)    players.get(0);
+        bot1   = (ComputerPlayer) players.get(1);
+        bot2   = (ComputerPlayer) players.get(2);
+        dealer = (Dealer)         players.get(3);
+
+        if (engine.isRoundOver()) {
+            // round was finished, go back to betting
+            beginBettingPhase();
+            view.setStatusText("Game loaded. Place your bet.");
+        } else {
+            // round in progress, resume where we left off
+            roundOver = false;
+            view.setBettingEnabled(false);
+            boolean humanTurn = engine.getCurrentPlayer() == human
+                    && human.getState() == PlayerState.PLAYING;
+            view.setHitStandEnabled(humanTurn);
+            updateTurnDisplay();
+            renderAll(true);
+            view.setStatusText("Game loaded.");
+        }
+    }
 
     private void beginBettingPhase() {
         roundOver = false;
@@ -103,11 +112,14 @@ public class BlackjackGameController {
         view.setHitStandEnabled(false);
         view.setBettingEnabled(true);
         view.clearBetInput();
-        renderAll(true); // hands are empty here, but keep the dealer hole-card flag consistent
+        renderAll(true);
     }
 
     private void beginPlayingPhase() {
-        // Real card dealing happens here.
+        // reset this so hit/stand work in the next round
+        roundOver = false;
+
+        // deal the cards
         engine.startRound();
 
         view.setBettingEnabled(false);
@@ -121,11 +133,10 @@ public class BlackjackGameController {
         view.setTurnText("Round over");
         view.setStatusText(resultText);
         view.setHitStandEnabled(false);
-        view.setBettingEnabled(true); // ready for next round's bet
-        renderAll(false); // reveal dealer's hole card
+        view.setBettingEnabled(true);
+        // pass false so dealer's hidden card flips face up
+        renderAll(false);
     }
-
-    // ---------- Button handlers ----------
 
     private void onHit() {
         if (engine == null || roundOver) return;
@@ -171,9 +182,7 @@ public class BlackjackGameController {
             return;
         }
 
-        // Auto-bet for bots (default $50 each, capped at their available money).
-        // This is a temporary placeholder — proper bot betting strategy could
-        // live in the engine or in ComputerPlayer.
+        // bots auto-bet $50 (or whatever they have left)
         autoBetForBot(bot1, 50);
         autoBetForBot(bot2, 50);
 
@@ -186,15 +195,17 @@ public class BlackjackGameController {
             try {
                 bot.placeBet(amount);
             } catch (IllegalArgumentException ignored) {
-                // bot is out of money — fine, they just won't bet this round
+                // bot ran out of money, skip their bet
             }
         }
     }
 
     private void onSave() {
-        // Save codec is not implemented yet. When ready, replace the placeholder
-        // string below with: BlackjackSaveCodec.encode(engine.getState())
-        String saveString = "(save not implemented yet)";
+        if (engine == null) return;
+
+        // ask the save manager for the save string
+        BlackjackSaveManager manager = new BlackjackSaveManager(engine);
+        String saveString = manager.saveToString();
 
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("Save Game");
@@ -202,30 +213,22 @@ public class BlackjackGameController {
 
         TextArea ta = new TextArea(saveString);
         ta.setEditable(false);
-        ta.setWrapText(true);
-        ta.setPrefRowCount(4);
+        // wrap=false so newlines stay intact when the user copies the text
+        ta.setWrapText(false);
+        ta.setPrefRowCount(8);
+        ta.setPrefColumnCount(60);
         alert.getDialogPane().setContent(ta);
         alert.showAndWait();
     }
 
-    // ---------- Auto-play after the human's turn ----------
-
-    /**
-     * After the human is done, drive bots and dealer through their turns,
-     * then settle the round.
-     *
-     * Workaround: engine.advanceTurn() is private and engine.continueRound()
-     * doesn't skip past a non-PLAYING human, so we drive automated players
-     * directly using their shouldHit() methods.
-     */
+    // after the human is done, run bots and dealer turns, then settle
     private void playRestOfRound() {
-        // Snapshot money before settlement for "+$X / -$X" feedback
+        // remember everyone's money before settling
         moneyBeforeSettlement.clear();
         for (Player p : engine.getPlayers()) {
             if (p instanceof Bettable b) {
+                // current bet is already taken out of money, add it back to get the real total
                 moneyBeforeSettlement.put(p, b.getMoney() + b.getCurrentBet());
-                // (current bet is already deducted from money by placeBet, so
-                // adding it back gives the player's pre-round balance)
             }
         }
 
@@ -233,7 +236,6 @@ public class BlackjackGameController {
         playAutomatedPlayer(bot2);
         playAutomatedPlayer(dealer);
 
-        // Settle bets — engine compares hands and calls winBet/loseBet/pushBet
         engine.settleRound();
 
         endRound(buildResultMessage());
@@ -255,10 +257,7 @@ public class BlackjackGameController {
         return false;
     }
 
-    /**
-     * Build a short summary of the round result, focused on the human player.
-     * Looks at money delta vs the snapshot taken before settlement.
-     */
+    // build the message shown at the end of the round
     private String buildResultMessage() {
         Integer before = moneyBeforeSettlement.get(human);
         if (before == null) return "Round complete.";
@@ -271,15 +270,13 @@ public class BlackjackGameController {
         }
         if (delta > 0) return "You won $" + delta + "!";
         if (delta < 0) return "You lost $" + Math.abs(delta) + ".";
-        return "Push — bet returned.";
+        return "Push, bet returned.";
     }
-
-    // ---------- Rendering helpers ----------
 
     private void renderAll(boolean hideDealerHoleCard) {
         Player current = (engine != null) ? safeCurrentPlayer() : null;
 
-        // Center row order: Bot 1, You, Bot 2
+        // center row order: bot1, you, bot2
         List<Player> centerRow = new ArrayList<>();
         if (bot1 != null)  centerRow.add(bot1);
         if (human != null) centerRow.add(human);
@@ -288,7 +285,6 @@ public class BlackjackGameController {
         view.renderPlayers(centerRow, current);
 
         if (dealer != null) {
-            // Reveal dealer's hole card once the round ends
             view.updateDealer(dealer, hideDealerHoleCard, dealer == current);
         }
     }
@@ -297,8 +293,7 @@ public class BlackjackGameController {
         try {
             return engine.getCurrentPlayer();
         } catch (Exception e) {
-            // engine.getCurrentPlayer() throws if startRound() hasn't been called
-            // (during the betting phase before cards are dealt)
+            // happens during betting before cards are dealt
             return null;
         }
     }

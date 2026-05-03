@@ -1,3 +1,4 @@
+
 package cs151.project3.snake.controller;
 
 import javafx.animation.AnimationTimer;
@@ -7,9 +8,6 @@ import cs151.project3.snake.logic.SnakeEngine;
 import cs151.project3.snake.model.Direction;
 import cs151.project3.snake.view.GameView;
 
-
-// Kevin Tran
-// This controls the snake game components
 public class SnakeGameController {
 
     private final SnakeEngine engine;
@@ -24,32 +22,41 @@ public class SnakeGameController {
         this.engine = e;
         this.view = v;
 
-        // restart
         view.setRestartHandler(this::restartGame);
     }
 
-    // Start game
+    // Starting loop for program
     public void start() {
 
         timer = new AnimationTimer() {
             @Override
             public void handle(long now) {
 
-                if (now - last > SPEED) {
+                if (last == 0) {
+                    last = now;
+                    return;
+                }
 
-                    engine.update();
+                long delta = now - last;
 
-                    // game over
+                if (delta >= SPEED) {
+
+                    if (!engine.isPaused()) {
+                        engine.update();
+                    }
+
                     if (engine.isGameOver()) {
+
+                        view.render(engine);
+                        view.updateScores(engine.getScore(), engine.getHighScore());
+
                         view.showGameOver(engine.getScore());
+
                         stop();
                         return;
                     }
 
-                    // Renders game
                     view.render(engine);
-
-                    // Score UI
                     view.updateScores(engine.getScore(), engine.getHighScore());
 
                     last = now;
@@ -60,29 +67,38 @@ public class SnakeGameController {
         timer.start();
     }
 
-    // Input Handling
+    // Keyboard inputs
     public void changeDirection(KeyCode code) {
         switch (code) {
+
             case UP -> engine.changeDirection(Direction.UP);
             case DOWN -> engine.changeDirection(Direction.DOWN);
             case LEFT -> engine.changeDirection(Direction.LEFT);
             case RIGHT -> engine.changeDirection(Direction.RIGHT);
-            case ESCAPE -> engine.togglePause();
+
+            case ESCAPE -> {
+                engine.togglePause();
+                view.updatePause(engine.isPaused());
+            }
+
             case R -> restartGame();
         }
     }
 
-    // Game Restart
+    // Restart functionality
     private void restartGame() {
 
         engine.restart();
-        view.hideGameOver();
+
+        view.clearGameOver();
+        view.updatePause(false);
 
         if (timer != null) {
             timer.stop();
         }
 
+        last = 0;
+
         start();
     }
 }
-

@@ -32,6 +32,7 @@ public class SnakeEngine implements Updatable {
 
         food = new Food(width, height, snake.getBody());
 
+        // Wall boundary
         wall = new Wall(width, height);
 
         score = 0;
@@ -48,8 +49,8 @@ public class SnakeEngine implements Updatable {
 
         Position nextHead = snake.getHead().move(snake.getDirection());
 
-        // Make bounds okay
-        if (isOutOfBounds(nextHead) || snake.getBody().contains(nextHead)) {
+        // Get the wall, and check for collisions
+        if (wall.isCollision(nextHead) || snake.getBody().contains(nextHead)) {
             gameOver = true;
             return;
         }
@@ -70,12 +71,6 @@ public class SnakeEngine implements Updatable {
         }
     }
 
-    // Playing field check
-    private boolean isOutOfBounds(Position p) {
-        return p.getX() < 0 || p.getY() < 0 ||
-               p.getX() >= width || p.getY() >= height;
-    }
-
     public void changeDirection(Direction dir) {
         snake.changeDirection(dir);
     }
@@ -88,6 +83,7 @@ public class SnakeEngine implements Updatable {
         initGame();
     }
 
+    // Getters
     public Snake getSnake() {
         return snake;
     }
@@ -112,4 +108,3 @@ public class SnakeEngine implements Updatable {
         return paused;
     }
 }
-

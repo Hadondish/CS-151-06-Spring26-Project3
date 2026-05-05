@@ -1,12 +1,15 @@
 package cs151.project3.snake.logic;
 
-import cs151.project3.persistence.FileManager;
+import cs151.project3.manager.model.ScoreEntry;
+import cs151.project3.manager.service.HighScoreService;
 import cs151.project3.snake.interfaces.Updatable;
 import cs151.project3.snake.model.Direction;
 import cs151.project3.snake.model.Food;
 import cs151.project3.snake.model.Position;
 import cs151.project3.snake.model.Snake;
 import cs151.project3.snake.model.Wall;
+
+import java.util.List;
 
 public class SnakeEngine implements Updatable {
 
@@ -23,9 +26,19 @@ public class SnakeEngine implements Updatable {
     private boolean gameOver = false;
     private boolean paused = false;
 
+    // added: track which user is playing so scores are saved per user
+    private final String username;
+
+    // keeps old constructor working (defaults to "default" user)
     public SnakeEngine(int width, int height) {
+        this(width, height, "default");
+    }
+
+    // new constructor with username support
+    public SnakeEngine(int width, int height, String username) {
         this.width = width;
         this.height = height;
+        this.username = (username == null || username.isBlank()) ? "default" : username;
         initGame();
     }
 
@@ -42,7 +55,8 @@ public class SnakeEngine implements Updatable {
         gameOver = false;
         paused = false;
 
-        highScore = FileManager.loadHighScore();
+        // changed: load this user's best Snake score instead of a global one
+        highScore = loadCurrentUserBest();
     }
 
     @Override
@@ -55,6 +69,12 @@ public class SnakeEngine implements Updatable {
         // Wall + self collision
         if (wall.isCollision(nextHead) || snake.getBody().contains(nextHead)) {
             gameOver = true;
+
+            // save only real users, not the fallback "default" user
+            if (!username.equals("default")) {
+                HighScoreService.recordScore(username, ScoreEntry.GAME_SNAKE, score);
+            }
+
             return;
         }
 
@@ -67,7 +87,11 @@ public class SnakeEngine implements Updatable {
 
             if (score > highScore) {
                 highScore = score;
-                FileManager.saveHighScore(highScore);
+
+                // save only real users, not the fallback "default" user
+                if (!username.equals("default")) {
+                    HighScoreService.recordScore(username, ScoreEntry.GAME_SNAKE, highScore);
+                }
             }
 
             food.respawn(width, height, snake.getBody());
@@ -76,7 +100,7 @@ public class SnakeEngine implements Updatable {
 
     // Pause inputs guard for direction
     public void changeDirection(Direction dir) {
-        if (paused || gameOver) return; // Block directions from user when paused
+        if (paused || gameOver) return;
         snake.changeDirection(dir);
     }
 
@@ -86,6 +110,21 @@ public class SnakeEngine implements Updatable {
 
     public void restart() {
         initGame();
+    }
+
+    // added: find this user's best Snake score from all saved scores
+    private int loadCurrentUserBest() {
+        List<ScoreEntry> all = HighScoreService.loadAll();
+        int best = 0;
+
+        for (ScoreEntry e : all) {
+            if (e.getGame().equals(ScoreEntry.GAME_SNAKE)
+                    && e.getUsername().equals(username)) {
+                if (e.getScore() > best) best = e.getScore();
+            }
+        }
+
+        return best;
     }
 
     // Getters

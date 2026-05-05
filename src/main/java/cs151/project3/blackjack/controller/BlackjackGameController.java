@@ -15,6 +15,11 @@ import cs151.project3.blackjack.model.Player;
 import cs151.project3.blackjack.model.PlayerState;
 import cs151.project3.blackjack.persistence.BlackjackSaveManager;
 import cs151.project3.blackjack.view.BlackjackGameView;
+
+// added: shared high score system
+import cs151.project3.manager.model.ScoreEntry;
+import cs151.project3.manager.service.HighScoreService;
+
 import cs151.project3.utils.AudioManager;
 import javafx.animation.PauseTransition;
 import javafx.scene.control.Alert;
@@ -81,13 +86,11 @@ public class BlackjackGameController {
         try {
             manager.loadFromString(saveStateString);
         } catch (Exception ex) {
-            // bad save string, just start a new game
             startNewGame();
             view.setStatusText("Could not load save: " + ex.getMessage());
             return;
         }
 
-        // grab references to the loaded players
         List<Player> players = engine.getPlayers();
         human  = (HumanPlayer)    players.get(0);
         bot1   = (ComputerPlayer) players.get(1);
@@ -95,7 +98,6 @@ public class BlackjackGameController {
         dealer = (Dealer)         players.get(3);
 
         if (engine.isRoundOver()) {
-            // round was finished, go back to betting
             beginBettingPhase();
             view.setStatusText("Game loaded. Place your bet.");
         } else {
@@ -115,7 +117,7 @@ public class BlackjackGameController {
                 view.setStatusText("Game loaded.");
             } else {
                 view.setStatusText("Game loaded. Resuming: " +
-                    (current == null ? "null" : current.getName()));
+                        (current == null ? "null" : current.getName()));
                 resumeAutomatedRound(current);
             }
         }
@@ -142,19 +144,19 @@ public class BlackjackGameController {
             renderAll(shouldHideDealerHoleCard(), human);
         } else if (current == bot1) {
             playAutomatedTurn(bot1, () ->
-                playAutomatedTurn(bot2, () ->
+                    playAutomatedTurn(bot2, () ->
+                            playAutomatedTurn(dealer, () -> {
+                                engine.settleRound();
+                                endRound(buildResultMessage());
+                            })
+                    )
+            );
+        } else if (current == bot2) {
+            playAutomatedTurn(bot2, () ->
                     playAutomatedTurn(dealer, () -> {
                         engine.settleRound();
                         endRound(buildResultMessage());
                     })
-                )
-            );
-        } else if (current == bot2) {
-            playAutomatedTurn(bot2, () ->
-                playAutomatedTurn(dealer, () -> {
-                    engine.settleRound();
-                    endRound(buildResultMessage());
-                })
             );
         } else if (current == dealer) {
             playAutomatedTurn(dealer, () -> {
@@ -178,10 +180,7 @@ public class BlackjackGameController {
     }
 
     private void beginPlayingPhase() {
-        // reset this so hit/stand work in the next round
         roundOver = false;
-
-        // deal the cards
         engine.startRound();
 
         view.setBettingEnabled(false);
@@ -196,8 +195,17 @@ public class BlackjackGameController {
         view.setStatusText(resultText);
         view.setHitStandEnabled(false);
         view.setBettingEnabled(true);
-        // pass false so dealer's hidden card flips face up
         renderAll(shouldHideDealerHoleCard());
+
+        // save only real users, not the fallback "default" user
+        String user = router == null ? null : router.getCurrentUser();
+
+        if (user != null && !user.equals("default")) {
+            HighScoreService.recordScore(
+                    user,
+                    ScoreEntry.GAME_BLACKJACK,
+                    human.getMoney());
+        }
     }
 
     private void onHit() {
@@ -225,16 +233,19 @@ public class BlackjackGameController {
 
     private void onPlaceBet(String input) {
         int amount;
+
         try {
             amount = Integer.parseInt(input.trim());
         } catch (NumberFormatException ex) {
             view.setStatusText("Bet must be a whole number.");
             return;
         }
+
         if (amount <= 0) {
             view.setStatusText("Bet must be positive.");
             return;
         }
+
         if (amount > human.getMoney()) {
             view.setStatusText("You don't have enough money for that bet.");
             return;
@@ -247,7 +258,6 @@ public class BlackjackGameController {
             return;
         }
 
-        // bots auto-bet $50 (or whatever they have left)
         autoBetForBot(bot1, 50);
         autoBetForBot(bot2, 50);
 
@@ -256,11 +266,11 @@ public class BlackjackGameController {
 
     private void autoBetForBot(ComputerPlayer bot, int desiredAmount) {
         int amount = Math.min(desiredAmount, bot.getMoney());
+
         if (amount > 0) {
             try {
                 bot.placeBet(amount);
             } catch (IllegalArgumentException ignored) {
-                // bot ran out of money, skip their bet
             }
         }
     }
@@ -268,7 +278,6 @@ public class BlackjackGameController {
     private void onSave() {
         if (engine == null) return;
 
-        // ask the save manager for the save string
         BlackjackSaveManager manager = new BlackjackSaveManager(engine);
         String saveString = manager.saveToString();
 
@@ -278,19 +287,19 @@ public class BlackjackGameController {
 
         TextArea ta = new TextArea(saveString);
         ta.setEditable(false);
-        // wrap=false so newlines stay intact when the user copies the text
         ta.setWrapText(false);
         ta.setPrefRowCount(8);
         ta.setPrefColumnCount(60);
+
         alert.getDialogPane().setContent(ta);
         alert.showAndWait();
     }
 
-    // after the human is done, run bots and dealer turns, then settle
     private void playRestOfRound() {
         view.setHitStandEnabled(false);
 
         moneyBeforeSettlement.clear();
+
         for (Player p : engine.getPlayers()) {
             if (p instanceof Bettable b) {
                 moneyBeforeSettlement.put(p, b.getMoney() + b.getCurrentBet());
@@ -298,12 +307,12 @@ public class BlackjackGameController {
         }
 
         playAutomatedTurn(bot1, () ->
-            playAutomatedTurn(bot2, () ->
-                playAutomatedTurn(dealer, () -> {
-                    engine.settleRound();
-                    endRound(buildResultMessage());
-                })
-            )
+                playAutomatedTurn(bot2, () ->
+                        playAutomatedTurn(dealer, () -> {
+                            engine.settleRound();
+                            endRound(buildResultMessage());
+                        })
+                )
         );
     }
 
@@ -344,25 +353,15 @@ public class BlackjackGameController {
         pause.play();
     }
 
-    private void playAutomatedPlayer(Player p) {
-        while (p.getState() == PlayerState.PLAYING && shouldAutoHit(p)) {
-            engine.playerHit(p);
-        }
-        if (p.getState() == PlayerState.PLAYING) {
-            engine.playerStand(p);
-        }
-        renderAll(shouldHideDealerHoleCard());
-    }
-
     private boolean shouldAutoHit(Player p) {
         if (p instanceof ComputerPlayer cp) return cp.shouldHit();
-        if (p instanceof Dealer d)          return d.shouldHit();
+        if (p instanceof Dealer d) return d.shouldHit();
         return false;
     }
 
-    // build the message shown at the end of the round
     private String buildResultMessage() {
         Integer before = moneyBeforeSettlement.get(human);
+
         if (before == null) return "Round complete.";
 
         int after = human.getMoney();
@@ -371,8 +370,10 @@ public class BlackjackGameController {
         if (human.getState() == PlayerState.BUSTED) {
             return "You busted. Lost $" + Math.abs(delta) + ".";
         }
+
         if (delta > 0) return "You won $" + delta + "!";
         if (delta < 0) return "You lost $" + Math.abs(delta) + ".";
+
         return "Push, bet returned.";
     }
 
@@ -383,9 +384,10 @@ public class BlackjackGameController {
 
     private void renderAll(boolean hideDealerHoleCard, Player highlightedPlayer) {
         List<Player> centerRow = new ArrayList<>();
-        if (bot1 != null)  centerRow.add(bot1);
+
+        if (bot1 != null) centerRow.add(bot1);
         if (human != null) centerRow.add(human);
-        if (bot2 != null)  centerRow.add(bot2);
+        if (bot2 != null) centerRow.add(bot2);
 
         view.renderPlayers(centerRow, highlightedPlayer);
 
@@ -397,13 +399,8 @@ public class BlackjackGameController {
     private boolean shouldHideDealerHoleCard() {
         Player current = safeCurrentPlayer();
 
-        if (roundOver || engine.isRoundOver()) {
-            return false;
-        }
-
-        if (current == dealer) {
-            return false;
-        }
+        if (roundOver || engine.isRoundOver()) return false;
+        if (current == dealer) return false;
 
         return true;
     }
@@ -412,13 +409,13 @@ public class BlackjackGameController {
         try {
             return engine.getCurrentPlayer();
         } catch (Exception e) {
-            // happens during betting before cards are dealt
             return null;
         }
     }
 
     private void updateTurnDisplay() {
         Player current = safeCurrentPlayer();
+
         if (current != null) {
             String name = current.getName();
             String turnText = name.equals("You") ? "Your turn" : name + "'s turn";

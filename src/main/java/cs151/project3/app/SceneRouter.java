@@ -8,11 +8,14 @@ import cs151.project3.snake.controller.SnakeGameController;
 import cs151.project3.snake.logic.SnakeEngine;
 import cs151.project3.snake.view.GameView;
 
+import cs151.project3.utils.AudioManager;
+
 import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.input.KeyCode;
 import javafx.stage.Stage;
 import javafx.scene.Node;
+
 
 import javafx.application.Platform;
 import java.util.function.Consumer;
@@ -64,6 +67,9 @@ public class SceneRouter {
 
     // Create the main menu
     public void showMainMenu() {
+
+        // stop any music that might be playing
+        AudioManager.stop();
         MainMenuView view = new MainMenuView(this);
         setCenter(view.getRoot());
         keyHandler = null;

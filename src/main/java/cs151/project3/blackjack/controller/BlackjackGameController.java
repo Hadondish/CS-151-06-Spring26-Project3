@@ -20,6 +20,7 @@ import cs151.project3.blackjack.view.BlackjackGameView;
 import cs151.project3.manager.model.ScoreEntry;
 import cs151.project3.manager.service.HighScoreService;
 
+import cs151.project3.utils.AudioManager;
 import javafx.animation.PauseTransition;
 import javafx.scene.control.Alert;
 import javafx.scene.control.TextArea;
@@ -64,6 +65,9 @@ public class BlackjackGameController {
         engine.createAIPlayer("Bot 1");
         engine.createAIPlayer("Bot 2");
         engine.createDealer();
+
+        // Play music 
+        AudioManager.playLoop("/audio/blackjack.mp3");
 
         // grab the players in order: human, bot1, bot2, dealer
         List<Player> players = engine.getPlayers();

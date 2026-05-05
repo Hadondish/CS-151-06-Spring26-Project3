@@ -7,6 +7,7 @@ import javafx.scene.input.KeyCode;
 import cs151.project3.snake.logic.SnakeEngine;
 import cs151.project3.snake.model.Direction;
 import cs151.project3.snake.view.GameView;
+import cs151.project3.utils.AudioManager;
 
 public class SnakeGameController {
 
@@ -27,6 +28,10 @@ public class SnakeGameController {
 
     // Starting loop for program
     public void start() {
+
+        // Snake Game Music
+
+        AudioManager.playLoop("/audio/snake_game_piano_leberch.mp3");
 
         timer = new AnimationTimer() {
             @Override

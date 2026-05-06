@@ -15,11 +15,8 @@ import cs151.project3.blackjack.model.Player;
 import cs151.project3.blackjack.model.PlayerState;
 import cs151.project3.blackjack.persistence.BlackjackSaveManager;
 import cs151.project3.blackjack.view.BlackjackGameView;
-
-// added: shared high score system
 import cs151.project3.manager.model.ScoreEntry;
 import cs151.project3.manager.service.HighScoreService;
-
 import cs151.project3.utils.AudioManager;
 import javafx.animation.PauseTransition;
 import javafx.scene.control.Alert;
@@ -188,9 +185,31 @@ public class BlackjackGameController {
         engine.startRound();
 
         view.setBettingEnabled(false);
-        view.setHitStandEnabled(true);
+
+        Player current = safeCurrentPlayer();
+
+        if (engine.isRoundOver()) {
+            moneyBeforeSettlement.clear();
+            for (Player p : engine.getPlayers()) {
+                if (p instanceof Bettable b) {
+                    moneyBeforeSettlement.put(p, b.getMoney() + b.getCurrentBet());
+                }
+            }
+
+            engine.settleRound();
+            endRound(buildResultMessage());
+            return;
+        }
+
+        boolean humanTurn = current == human && human.getState() == PlayerState.PLAYING;
+
+        view.setHitStandEnabled(humanTurn);
         updateTurnDisplay();
         renderAll(shouldHideDealerHoleCard());
+
+        if (!humanTurn) {
+            resumeAutomatedRound(current);
+        }
     }
 
     private void endRound(String resultText) {
@@ -218,9 +237,13 @@ public class BlackjackGameController {
         engine.playerHit(human);
         renderAll(shouldHideDealerHoleCard());
 
-        if (human.getState() == PlayerState.BUSTED) {
+        if (human.getState() != PlayerState.PLAYING) {
+            if (human.getState() == PlayerState.BUSTED) {
+                view.setStatusText("You busted!");
+            } else {
+                view.setStatusText("21! Standing automatically.");
+            }
             engine.advanceTurn();
-            view.setStatusText("You busted!");
             playRestOfRound();
         }
     }

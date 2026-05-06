@@ -170,6 +170,7 @@ public class PlayerPane extends VBox {
             case PLAYING:  return "playing";
             case STANDING: return "standing";
             case BUSTED:   return "busted!";
+            case BLACKJACK: return "BLACKJACK!";
             default:       return "";
         }
     }
@@ -180,6 +181,7 @@ public class PlayerPane extends VBox {
             case PLAYING:  return COLOR_GRAY;
             case STANDING: return COLOR_BLUE;
             case BUSTED:   return COLOR_BURGUNDY;
+            case BLACKJACK: return COLOR_GOLD;
             default:       return COLOR_GRAY;
         }
     }

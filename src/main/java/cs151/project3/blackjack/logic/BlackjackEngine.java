@@ -78,7 +78,13 @@ public class BlackjackEngine {
 
         // Deal initial cards to each player
         dealInitialCards();
+        markInitialBlackjacks();
         currentPlayerIndex = 0;
+
+        // if someone initially has a blackjack, we skip
+        if (getCurrentPlayer().getState() != PlayerState.PLAYING) {
+            advanceTurn();
+        }
     }
 
     // Shuffles the deck using Collections.shuffle for randomness
@@ -88,11 +94,22 @@ public class BlackjackEngine {
 
     // Draws a card from the "top" of the deck (end of the list) and returns it
     public Card draw() {
-    if (deck.isEmpty()) {
-        throw new IllegalStateException("Deck is empty");
+        if (deck.isEmpty()) {
+            throw new IllegalStateException("Deck is empty");
+        }
+        return deck.remove(deck.size() - 1);
     }
-    return deck.remove(deck.size() - 1);
-}
+
+    /**
+     *  Checks for blackjacks at beginning of game
+     */
+    private void markInitialBlackjacks() {
+        for (Player player : players) {
+            if (player.getHand().size() == 2 && player.getHandValue() == 21) {
+                player.setState(PlayerState.BLACKJACK);
+            }
+        }
+    }
 
     /**
      * Deals the initial two cards to each player at the start of a round.
@@ -183,9 +200,11 @@ public class BlackjackEngine {
 
         player.addCard(draw());
 
-        // Bust if over 21 after the hit
+        // Bust if over 21 after the hit or stand if exactly 21
         if (player.getHandValue() > 21) {
             player.setState(PlayerState.BUSTED);
+        }  else if (player.getHandValue() == 21) {
+            player.setState(PlayerState.STANDING); // auto-stand on 21
         }
     }
 
@@ -290,13 +309,21 @@ public class BlackjackEngine {
         Dealer dealer = getDealer();
         int dealerValue = dealer.getHandValue();
         boolean dealerBusted = dealer.getState() == PlayerState.BUSTED;
+        boolean dealerBlackjack = dealer.getState() == PlayerState.BLACKJACK;
 
         for (Player player : players) {
             if (player instanceof Bettable bettable && !(player instanceof Dealer)) {
                 int playerValue = player.getHandValue();
                 boolean playerBusted = player.getState() == PlayerState.BUSTED;
+                boolean playerBlackjack = player.getState() == PlayerState.BLACKJACK;
 
                 if (playerBusted) {
+                    bettable.loseBet();
+                } else if (playerBlackjack && dealerBlackjack) {
+                    bettable.pushBet();
+                } else if (playerBlackjack) {
+                    bettable.winBet();
+                } else if (dealerBlackjack) {
                     bettable.loseBet();
                 } else if (dealerBusted) {
                     bettable.winBet();
@@ -305,7 +332,7 @@ public class BlackjackEngine {
                 } else if (playerValue < dealerValue) {
                     bettable.loseBet();
                 } else {
-                    bettable.pushBet(); 
+                    bettable.pushBet();
                 }
             }
         }

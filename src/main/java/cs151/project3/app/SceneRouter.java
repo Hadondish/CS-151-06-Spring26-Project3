@@ -107,7 +107,8 @@ public class SceneRouter {
     // Launch Snake Game
     public void showSnakeGame() {
 
-        SnakeEngine engine = new SnakeEngine(20, 20);
+        // pass current user so snake records scores under their name
+        SnakeEngine engine = new SnakeEngine(20, 20, currentUser);
         GameView view = new GameView(20, 20);
 
         SnakeGameController controller =
@@ -120,10 +121,10 @@ public class SceneRouter {
         // Input
         keyHandler = controller::changeDirection;
 
-        // Focus 
+        // Focus
         Platform.runLater(() -> {
             view.getRoot().requestFocus();
-            
+
             Platform.runLater(() -> view.getRoot().requestFocus());
 
         });
@@ -144,4 +145,3 @@ public class SceneRouter {
         return currentUser;
     }
 }
-

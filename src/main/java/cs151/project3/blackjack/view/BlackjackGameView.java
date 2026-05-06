@@ -1,5 +1,8 @@
 package cs151.project3.blackjack.view;
 
+import java.util.List;
+import java.util.function.Consumer;
+
 import cs151.project3.blackjack.model.Player;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -11,9 +14,6 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
-
-import java.util.List;
-import java.util.function.Consumer;
 
 // Main game screen. Dealer at top, 3 players in center, controls at bottom
 public class BlackjackGameView {
@@ -63,7 +63,7 @@ public class BlackjackGameView {
         centerPlayerPane = new PlayerPane(false);
         rightPlayerPane = new PlayerPane(false);
 
-        HBox playersRow = new HBox(28, leftPlayerPane, centerPlayerPane, rightPlayerPane);
+        HBox playersRow = new HBox(45, leftPlayerPane, centerPlayerPane, rightPlayerPane);
         playersRow.setAlignment(Pos.CENTER);
         root.setCenter(playersRow);
 

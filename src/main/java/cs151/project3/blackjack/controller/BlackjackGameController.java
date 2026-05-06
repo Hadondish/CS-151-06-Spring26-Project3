@@ -87,6 +87,9 @@ public class BlackjackGameController {
             return;
         }
 
+        // Play music 
+        AudioManager.playLoop("/audio/blackjack.mp3");
+
         // grab references to the loaded players
         List<Player> players = engine.getPlayers();
         human  = (HumanPlayer)    players.get(0);

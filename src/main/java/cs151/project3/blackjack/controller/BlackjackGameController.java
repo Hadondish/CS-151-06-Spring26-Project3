@@ -20,8 +20,10 @@ import cs151.project3.blackjack.model.Player;
 import cs151.project3.blackjack.model.PlayerState;
 import cs151.project3.blackjack.persistence.BlackjackSaveManager;
 import cs151.project3.blackjack.view.BlackjackGameView;
-
-
+import cs151.project3.manager.model.ScoreEntry;
+import cs151.project3.manager.service.HighScoreService;
+import cs151.project3.utils.AudioManager;
+import cs151.project3.utils.EncryptionUtils;
 import javafx.animation.PauseTransition;
 import javafx.scene.control.Alert;
 import javafx.scene.control.TextArea;
@@ -84,14 +86,22 @@ public class BlackjackGameController {
         engine = new BlackjackEngine();
         BlackjackSaveManager manager = new BlackjackSaveManager(engine);
 
+        String decrypted;
+
         try {
-            manager.loadFromString(saveStateString);
-        } catch (Exception ex) {
+            decrypted = EncryptionUtils.decrypt(saveStateString);
+        } catch (Exception e) {
             startNewGame();
-            view.setStatusText("Could not load save: " + ex.getMessage());
+            view.setStatusText("Invalid or corrupted save string.");
             return;
         }
 
+        manager.loadFromString(decrypted);
+
+        // Play music 
+        AudioManager.playLoop("/audio/blackjack.mp3");
+
+        // grab references to the loaded players
         List<Player> players = engine.getPlayers();
         human  = (HumanPlayer)    players.get(0);
         bot1   = (ComputerPlayer) players.get(1);
@@ -185,12 +195,44 @@ public class BlackjackGameController {
         engine.startRound();
 
         view.setBettingEnabled(false);
-        view.setHitStandEnabled(true);
+
+        Player current = safeCurrentPlayer();
+
+        if (engine.isRoundOver()) {
+            moneyBeforeSettlement.clear();
+            for (Player p : engine.getPlayers()) {
+                if (p instanceof Bettable b) {
+                    moneyBeforeSettlement.put(p, b.getMoney() + b.getCurrentBet());
+                }
+            }
+
+            engine.settleRound();
+            endRound(buildResultMessage());
+            return;
+        }
+
+        boolean humanTurn = current == human && human.getState() == PlayerState.PLAYING;
+
+        view.setHitStandEnabled(humanTurn);
         updateTurnDisplay();
         renderAll(shouldHideDealerHoleCard());
+
+        if (!humanTurn) {
+            resumeAutomatedRound(current);
+        }
     }
 
     private void endRound(String resultText) {
+
+    if (engine.isGameOver()) {
+        view.setTurnText("Game Over");
+        view.setStatusText("You're out of money!");
+        view.setHitStandEnabled(false);
+        view.setBettingEnabled(false);
+        renderAll(false);
+        return;
+    }
+
         roundOver = true;
         view.setTurnText("Round over");
         view.setStatusText(resultText);
@@ -215,9 +257,13 @@ public class BlackjackGameController {
         engine.playerHit(human);
         renderAll(shouldHideDealerHoleCard());
 
-        if (human.getState() == PlayerState.BUSTED) {
+        if (human.getState() != PlayerState.PLAYING) {
+            if (human.getState() == PlayerState.BUSTED) {
+                view.setStatusText("You busted!");
+            } else {
+                view.setStatusText("21! Standing automatically.");
+            }
             engine.advanceTurn();
-            view.setStatusText("You busted!");
             playRestOfRound();
         }
     }
@@ -280,13 +326,16 @@ public class BlackjackGameController {
         if (engine == null) return;
 
         BlackjackSaveManager manager = new BlackjackSaveManager(engine);
-        String saveString = manager.saveToString();
+
+        // take string and cipher it
+        String rawSave = manager.saveToString();
+        String encryptedSave = EncryptionUtils.encrypt(rawSave);
 
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("Save Game");
         alert.setHeaderText("Copy this string to load the game later:");
 
-        TextArea ta = new TextArea(saveString);
+        TextArea ta = new TextArea(encryptedSave);
         ta.setEditable(false);
         ta.setWrapText(false);
         ta.setPrefRowCount(8);

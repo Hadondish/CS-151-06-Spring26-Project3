@@ -30,10 +30,10 @@ public class PlayerPane extends VBox {
     private static final String COLOR_GRAY = "#a8b2a8";
     private static final String COLOR_PANE_BG = "#0f3a1f";
 
-    private static final double PANE_WIDTH = 200;
-    private static final double PANE_HEIGHT = 270;
-    private static final double DEALER_PANE_WIDTH = 320;
-    private static final double DEALER_PANE_HEIGHT = 240;
+    private static final double PANE_WIDTH = 260;
+    private static final double PANE_HEIGHT = 285;
+    private static final double DEALER_PANE_WIDTH = 360;
+    private static final double DEALER_PANE_HEIGHT = 250;
 
     private static final String STYLE_NORMAL =
             "-fx-background-color: " + COLOR_PANE_BG + ";" +
@@ -97,9 +97,11 @@ public class PlayerPane extends VBox {
         );
 
         // dealer pane is shorter so give the card row less reserved height
-        cardRow = new HBox(8);
+        cardRow = new HBox(-12); // slight overlap so cards don't overflow
         cardRow.setAlignment(Pos.CENTER);
-        cardRow.setMinHeight(isDealer ? 90 : 118);
+        cardRow.setMinHeight(isDealer ? 95 : 125);
+        cardRow.setPrefWidth(isDealer ? DEALER_PANE_WIDTH - 30 : PANE_WIDTH - 30);
+        cardRow.setMaxWidth(isDealer ? DEALER_PANE_WIDTH - 30 : PANE_WIDTH - 30);
 
         setSpacing(7);
         setAlignment(Pos.TOP_CENTER);
@@ -168,6 +170,7 @@ public class PlayerPane extends VBox {
             case PLAYING:  return "playing";
             case STANDING: return "standing";
             case BUSTED:   return "busted!";
+            case BLACKJACK: return "BLACKJACK!";
             default:       return "";
         }
     }
@@ -178,6 +181,7 @@ public class PlayerPane extends VBox {
             case PLAYING:  return COLOR_GRAY;
             case STANDING: return COLOR_BLUE;
             case BUSTED:   return COLOR_BURGUNDY;
+            case BLACKJACK: return COLOR_GOLD;
             default:       return COLOR_GRAY;
         }
     }

@@ -1,27 +1,30 @@
 package cs151.project3.manager.service;
 
-import cs151.project3.manager.model.ScoreEntry;
-
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-// handles reading/writing high scores to a text file
-// format: username,GAME,score
+import cs151.project3.manager.model.ScoreEntry;
+import cs151.project3.utils.EncryptionUtils;
+
+// this file will handle reading/writing high scores to a text file (high_scores.txt)
+// encrypted format: username,GAME,score
 public class HighScoreService {
 
     private static final String FILE = "high_scores.txt";
 
-    // load every score in the file
+    // load every score in the file - then decrypt
     public static List<ScoreEntry> loadAll() {
         List<ScoreEntry> entries = new ArrayList<>();
 
         File f = new File(FILE);
 
-        // CHANGED:
-        // before: this would auto-create default scores ("default,1000")
-        // now: if file doesn't exist, just return empty list
         if (!f.exists()) {
             return entries;
         }
@@ -33,7 +36,15 @@ public class HighScoreService {
                 line = line.trim();
                 if (line.isEmpty()) continue;
 
-                String[] parts = line.split(",");
+                String decrypted;
+                // try and catch bad text lines
+                try {
+                    decrypted = EncryptionUtils.decrypt(line);
+                } catch (Exception e) { 
+                    continue; 
+                }
+
+                String[] parts = decrypted.split(",");
                 if (parts.length != 3) continue;
 
                 try {
@@ -43,7 +54,7 @@ public class HighScoreService {
 
                     entries.add(new ScoreEntry(user, game, score));
                 } catch (NumberFormatException e) {
-                    // skip bad line instead of crashing
+                    
                 }
             }
         } catch (IOException e) {
@@ -53,11 +64,9 @@ public class HighScoreService {
         return entries;
     }
 
-    // save a score for a user
-    // only keeps it if it's higher than their current best for that game
+    // Saves score per user
     public static void recordScore(String username, String game, int score) {
 
-        // extra safety: ignore invalid or default users
         if (username == null || username.isBlank() || username.equals("default")) return;
 
         List<ScoreEntry> all = loadAll();
@@ -65,7 +74,6 @@ public class HighScoreService {
         int currentBest = -1;
         int existingIndex = -1;
 
-        // check if user already has a score for this game
         for (int i = 0; i < all.size(); i++) {
             ScoreEntry e = all.get(i);
 
@@ -77,22 +85,19 @@ public class HighScoreService {
         }
 
         if (existingIndex == -1) {
-            // first time playing → add new entry
             all.add(new ScoreEntry(username, game, score));
 
         } else if (score > currentBest) {
-            // beat previous best → update
             all.set(existingIndex, new ScoreEntry(username, game, score));
 
         } else {
-            // not better → do nothing
             return;
         }
 
         writeAll(all);
     }
 
-    // get top N scores for a specific game
+    // Get top scores for the users
     public static List<ScoreEntry> getTopScores(String game, int limit) {
         List<ScoreEntry> all = loadAll();
 
@@ -104,10 +109,8 @@ public class HighScoreService {
             }
         }
 
-        // sort highest → lowest
         filtered.sort(Comparator.comparingInt(ScoreEntry::getScore).reversed());
 
-        // return only top N
         if (filtered.size() > limit) {
             return filtered.subList(0, limit);
         }
@@ -115,12 +118,16 @@ public class HighScoreService {
         return filtered;
     }
 
-    // helper: overwrite file with updated list
+    // Write for encryption
     private static void writeAll(List<ScoreEntry> entries) {
         try (BufferedWriter bw = new BufferedWriter(new FileWriter(FILE))) {
 
             for (ScoreEntry e : entries) {
-                bw.write(e.getUsername() + "," + e.getGame() + "," + e.getScore());
+
+                String raw = e.getUsername() + "," + e.getGame() + "," + e.getScore();
+                String encrypted = EncryptionUtils.encrypt(raw);
+
+                bw.write(encrypted);
                 bw.newLine();
             }
 
@@ -128,8 +135,4 @@ public class HighScoreService {
             System.out.println("Failed to save high scores");
         }
     }
-
-    // REMOVED:
-    // seedDefaults() was creating fake "default - 1000" scores
-    // we no longer want that behavior
 }

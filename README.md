@@ -54,6 +54,8 @@ cs151.project3
 │   ├── model/            # ScoreEntry, User
 │   └── service/          # HighScoreService, AuthService
 │
+├── persistence/          # Legacy file utilities (FileManager, ScoreEntry)
+│
 └── utils/                # AudioManager, EncryptionUtils, JsonUtils
 ```
 
@@ -113,6 +115,42 @@ mvn clean javafx:run
 ```bash
 java -version
 ```
+
+---
+
+## Running Unit Tests
+
+The project uses **JUnit 5** for unit testing. All tests live under `src/test/java/`.
+
+### Run all tests
+
+**macOS / Linux**
+```bash
+./mvnw test
+```
+
+**Windows**
+```bash
+mvnw.cmd test
+```
+
+### What you should see
+
+```
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+```
+
+### Test Coverage
+
+| Test Class | Tests | What it covers |
+|---|---|---|
+| `HighScoreServiceTest` | 9 | Reading, writing, sorting, top N, default username handling |
+| `ScoreEntryTest` | 3 | Constructor, getters, game constants |
+| `SnakeTest` | 2 | Snake model behavior |
+| `SnakeEngineTest` | 2 | Snake engine update logic |
+| `GameViewTest` | 6 | Snake view rendering |
+| **Total** | **22** | |
 
 ---
 

@@ -145,12 +145,22 @@ mvnw.cmd test
 
 | Test Class | Tests | What it covers |
 |---|---|---|
-| `HighScoreServiceTest` | 9 | Reading, writing, sorting, top N, default username handling |
-| `ScoreEntryTest` | 3 | Constructor, getters, game constants |
+| `HighScoreServiceTest` | 9 | File persistence, sorting, top scores |
+| `ScoreEntryTest` | 3 | Model correctness |
+| `CardTest` | 2 | Card properties and values |
+| `PlayerHandValueTest` | 4 | Hand value calculation, ace handling |
+| `HumanPlayerBetTest` | 6 | Betting logic, win/lose/push |
+| `DealerTest` | 2 | Dealer decision logic |
+| `BlackjackEngineRoundTest` | 3 | Round initialization and dealing |
+| `BlackjackEngineTurnTest` | 3 | Turn progression and validation |
+| `BlackjackEngineSettlementTest` | 4 | Outcome and payout logic |
+| `BlackjackSaveCodecTest` | 4 | Save/load encoding and decoding |
 | `SnakeTest` | 2 | Snake model behavior |
-| `SnakeEngineTest` | 2 | Snake engine update logic |
-| `GameViewTest` | 6 | Snake view rendering |
-| **Total** | **22** | |
+| `SnakeEngineTest` | 2 | Game loop logic |
+| `GameViewTest` | 6 | Snake UI rendering |
+| **Total** | **50** | |
+
+---
 
 ---
 

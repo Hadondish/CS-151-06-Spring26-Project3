@@ -5,6 +5,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import cs151.project3.manager.model.ScoreEntry;
+import cs151.project3.manager.service.HighScoreService;
+import cs151.project3.utils.AudioManager;
+
+
 import cs151.project3.app.SceneRouter;
 import cs151.project3.blackjack.logic.BlackjackEngine;
 import cs151.project3.blackjack.model.Bettable;
@@ -15,9 +20,8 @@ import cs151.project3.blackjack.model.Player;
 import cs151.project3.blackjack.model.PlayerState;
 import cs151.project3.blackjack.persistence.BlackjackSaveManager;
 import cs151.project3.blackjack.view.BlackjackGameView;
-import cs151.project3.manager.model.ScoreEntry;
-import cs151.project3.manager.service.HighScoreService;
-import cs151.project3.utils.AudioManager;
+
+
 import javafx.animation.PauseTransition;
 import javafx.scene.control.Alert;
 import javafx.scene.control.TextArea;

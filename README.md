@@ -192,11 +192,11 @@ mvnw.cmd test
 |---|---|
 | **Thao Huynh** | Blackjack UI (PlayerPane, CardView, BlackjackGameView, BlackjackMenuView), BlackjackGameController wiring, Save/Load dialog and bug fixes, High Score system (HighScoreService, ScoreEntry), Main menu redesign with two-column layout, Unit tests for manager classes |
 | **Jhomar Luna** | Blackjack engine and model (BlackjackEngine, Card, Player hierarchy, Deck), Save state codec (BlackjackSaveCodec, BlackjackSaveManager), Animated bot turns and resume-on-load logic, Audio integration in Blackjack (AudioManager wiring), Applied encryption to Blackjack save strings, Soft-17 dealer logic |
-| **Kevin Tran** | Snake game engine and model (SnakeEngine, Snake, Food, Wall, Position), Snake game pause overlay, Snake scoring, Wall Collisions, Snake game view (GameView) - Snake Game UI (Colored walls, Red Color Animation among Game Over, Light + Dark Mode toggle,  Snake controller (SnakeGameController), Login and authentication (AuthService, User, LoginView), User account creation, Main Menu Game buttons to Snake game and blackjack, Toolbar and scene infrastructure (ToolbarView, AppState), Encryption utility - Symmetric Key Encryption (EncryptionUtils), Save State, Audio support (AudioManager + Snake Game music), Unit tests for Snake (SnakeTest, SnakeEngineTest, GameViewTest) |
+| **Kevin Tran** | Snake game engine and model (SnakeEngine, Snake, Food, Wall, Position), Snake game pause overlay, Updatable Snake scoring, Wall Collisions, Snake game view (GameView) - Snake Game UI (Colored walls, Red Color Animation among Game Over, Light + Dark Mode toggle,  Snake controller (SnakeGameController), Login and authentication (AuthService, User, LoginView), User account creation, Main Menu Game buttons to Snake game and blackjack, Toolbar and scene infrastructure (ToolbarView, AppState), Encryption utility - Symmetric Key Encryption (EncryptionUtils), Save State, Audio support (AudioManager + Snake Game music), Unit tests for Snake (SnakeTest, SnakeEngineTest, GameViewTest) |
 | **Zahid Khan** | Snake UI improvements and bug fixes, Empty game view placeholders (EmptyGameView for Game 3 / Game 4), Snake game polish |
 
 ### Video Demo
-> 📹 **[Video link — to be added]**
+> 📹 ** https://www.youtube.com/watch?v=6oV2d6XF_fk&t=432s **
 
 ---
 

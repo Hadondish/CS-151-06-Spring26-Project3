@@ -206,7 +206,7 @@ mvnw.cmd test
 | **Zahid Khan** | Snake UI improvements and bug fixes, Empty game view placeholders (EmptyGameView for Game 3 / Game 4), Snake game polish |
 
 ### Video Demo
-> 📹 ** https://www.youtube.com/watch?v=6oV2d6XF_fk&t=432s **
+> 📹 ** https://www.youtube.com/watch?v=Ly3VJAFF8qg **
 
 ---
 

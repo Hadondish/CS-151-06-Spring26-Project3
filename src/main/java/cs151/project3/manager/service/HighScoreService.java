@@ -18,9 +18,27 @@ import cs151.project3.utils.EncryptionUtils;
 public class HighScoreService {
 
     private static final String FILE = "high_scores.txt";
+    private static final String DEFAULT_USER = "Telvin Zhong's Clone";
+    private static final int DEFAULT_SCORE = 1000;
+
+    private static void ensureDefaultScoresExist() {
+        File f = new File(FILE);
+
+        if (f.exists() && f.length() > 0) {
+            return;
+        }
+
+        List<ScoreEntry> defaults = new ArrayList<>();
+        defaults.add(new ScoreEntry(DEFAULT_USER, ScoreEntry.GAME_BLACKJACK, DEFAULT_SCORE));
+        defaults.add(new ScoreEntry(DEFAULT_USER, ScoreEntry.GAME_SNAKE, DEFAULT_SCORE));
+
+        writeAll(defaults);
+    }
 
     // load every score in the file - then decrypt
     public static List<ScoreEntry> loadAll() {
+        ensureDefaultScoresExist();
+
         List<ScoreEntry> entries = new ArrayList<>();
 
         File f = new File(FILE);

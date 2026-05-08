@@ -1,15 +1,16 @@
 package cs151.project3.manager;
 
-import cs151.project3.manager.model.ScoreEntry;
-import cs151.project3.manager.service.HighScoreService;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import java.io.File;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.AfterEach;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import cs151.project3.manager.model.ScoreEntry;
+import cs151.project3.manager.service.HighScoreService;
 
 public class HighScoreServiceTest {
 
@@ -26,17 +27,30 @@ public class HighScoreServiceTest {
 
     // loadAll returns empty list when file does not exist
     @Test
-    void loadAll_returnsEmptyWhenFileDoesNotExist() {
+    void loadAll_createsDefaultScoresWhenFileDoesNotExist() {
         List<ScoreEntry> all = HighScoreService.loadAll();
-        assertTrue(all.isEmpty());
+
+        assertEquals(2, all.size());
+
+        assertTrue(all.stream().anyMatch(e ->
+                e.getUsername().equals("Telvin Zhong's Clone")
+                && e.getGame().equals(ScoreEntry.GAME_BLACKJACK)
+                && e.getScore() == 1000));
+
+        assertTrue(all.stream().anyMatch(e ->
+                e.getUsername().equals("Telvin Zhong's Clone")
+                && e.getGame().equals(ScoreEntry.GAME_SNAKE)
+                && e.getScore() == 1000));
     }
 
     // recordScore saves a new user entry correctly
     @Test
     void recordScore_savesNewUser() {
         HighScoreService.recordScore("iris", ScoreEntry.GAME_BLACKJACK, 1500);
+
         List<ScoreEntry> top = HighScoreService.getTopScores(ScoreEntry.GAME_BLACKJACK, 5);
-        assertEquals(1, top.size());
+
+        assertEquals(2, top.size());
         assertEquals("iris", top.get(0).getUsername());
         assertEquals(1500, top.get(0).getScore());
     }
@@ -55,17 +69,28 @@ public class HighScoreServiceTest {
     void recordScore_updatesWhenScoreIsHigher() {
         HighScoreService.recordScore("iris", ScoreEntry.GAME_BLACKJACK, 1500);
         HighScoreService.recordScore("iris", ScoreEntry.GAME_BLACKJACK, 2000);
+
         List<ScoreEntry> top = HighScoreService.getTopScores(ScoreEntry.GAME_BLACKJACK, 5);
-        assertEquals(1, top.size()); // still only one entry for iris
+
+        assertEquals("iris", top.get(0).getUsername());
         assertEquals(2000, top.get(0).getScore());
+
+        long irisCount = top.stream()
+                .filter(e -> e.getUsername().equals("iris"))
+                .count();
+
+        assertEquals(1, irisCount);
     }
 
-    // "default" username should be silently ignored
+
     @Test
     void recordScore_ignoresDefaultUsername() {
         HighScoreService.recordScore("default", ScoreEntry.GAME_BLACKJACK, 1000);
+
         List<ScoreEntry> top = HighScoreService.getTopScores(ScoreEntry.GAME_BLACKJACK, 5);
-        assertTrue(top.isEmpty());
+
+        assertEquals(1, top.size());
+        assertEquals("Telvin Zhong's Clone", top.get(0).getUsername());
     }
 
     // null or blank username should also be ignored
@@ -73,19 +98,23 @@ public class HighScoreServiceTest {
     void recordScore_ignoresNullOrBlankUsername() {
         HighScoreService.recordScore(null, ScoreEntry.GAME_BLACKJACK, 500);
         HighScoreService.recordScore("   ", ScoreEntry.GAME_BLACKJACK, 500);
+
         List<ScoreEntry> top = HighScoreService.getTopScores(ScoreEntry.GAME_BLACKJACK, 5);
-        assertTrue(top.isEmpty());
+
+        assertEquals(1, top.size());
+        assertEquals("Telvin Zhong's Clone", top.get(0).getUsername());
     }
 
     // getTopScores should return results sorted highest to lowest
     @Test
     void getTopScores_sortedHighestToLowest() {
-        HighScoreService.recordScore("alice", ScoreEntry.GAME_BLACKJACK, 500);
-        HighScoreService.recordScore("bob",   ScoreEntry.GAME_BLACKJACK, 2000);
-        HighScoreService.recordScore("carol", ScoreEntry.GAME_BLACKJACK, 1200);
+        HighScoreService.recordScore("alice", ScoreEntry.GAME_BLACKJACK, 1500);
+        HighScoreService.recordScore("bob", ScoreEntry.GAME_BLACKJACK, 3000);
+        HighScoreService.recordScore("carol", ScoreEntry.GAME_BLACKJACK, 2200);
 
         List<ScoreEntry> top = HighScoreService.getTopScores(ScoreEntry.GAME_BLACKJACK, 5);
-        assertEquals("bob",   top.get(0).getUsername());
+
+        assertEquals("bob", top.get(0).getUsername());
         assertEquals("carol", top.get(1).getUsername());
         assertEquals("alice", top.get(2).getUsername());
     }
@@ -113,9 +142,11 @@ public class HighScoreServiceTest {
         List<ScoreEntry> bj = HighScoreService.getTopScores(ScoreEntry.GAME_BLACKJACK, 5);
         List<ScoreEntry> sn = HighScoreService.getTopScores(ScoreEntry.GAME_SNAKE, 5);
 
-        assertEquals(1, bj.size());
+        assertEquals(2, bj.size());
         assertEquals(1500, bj.get(0).getScore());
-        assertEquals(1, sn.size());
-        assertEquals(42, sn.get(0).getScore());
+
+        assertEquals(2, sn.size());
+        assertTrue(sn.stream().anyMatch(e ->
+                e.getUsername().equals("iris") && e.getScore() == 42));
     }
 }

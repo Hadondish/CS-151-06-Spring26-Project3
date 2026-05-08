@@ -1,2 +1,0 @@
-yama,BLACKJACK,3998
-yama,SNAKE,7
